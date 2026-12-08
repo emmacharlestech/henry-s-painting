@@ -313,7 +313,7 @@ Every destructive action asks for confirmation. Every change records who made it
 |---|---|---|
 | 1. Foundation ✅ | Next.js 16 + TypeScript + Tailwind v4 project, brand tokens, fonts, folder structure, GitHub repo | — |
 | 2. UI/UX ✅ (this document) | Design system, page structure, homepage, journeys, admin, responsive plan | **Your approval** |
-| 3. Frontend | All public pages and components with real business details, using clearly marked sample artwork data until Supabase is connected | Artwork photos and details if available |
+| 3. Frontend ✅ | All public pages and components with real business details, using clearly marked sample artwork data until Supabase is connected | Artwork photos and details if available |
 | 4. Backend | Supabase project, migrations, RLS, storage buckets, auth, server data layer | A Supabase project (free tier is fine to start) and its keys |
 | 5. Commerce | Cart, checkout, Paystack initialize/verify/webhook, orders, tracking, emails | Paystack account (test keys first), email provider, delivery rules |
 | 6. Admin | Full dashboard for Henry and the project manager | Both admins' email addresses |
@@ -322,8 +322,8 @@ Every destructive action asks for confirmation. Every change records who made it
 
 ### Open questions for approval
 
-1. Is guest checkout acceptable (recommended), with accounts optional?
-2. Delivery: which areas, what fees, and is shop pickup offered?
+1. ~~Is guest checkout acceptable, with accounts optional?~~ **Decided 8 Dec 2026: yes.** Customers can buy without an account; accounts stay optional.
+2. Delivery: **Decided 8 Dec 2026: delivery to anywhere in Nigeria.** Fees are charged **by zone** (e.g. Anambra / South-East / rest of Nigeria), with zones and amounts set by admins in the dashboard; no amounts are hard-coded. Shop pickup in Awka is an admin on/off setting until Henry confirms.
 3. Will prints be sold online with stock, or only originals at first?
 4. Commission payments: quote then Paystack link (recommended), or arranged offline?
 5. The GitHub repo description says "residential and commercial painting services, custom murals" — should it be updated to describe the art studio?

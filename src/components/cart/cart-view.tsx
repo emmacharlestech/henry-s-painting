@@ -1,0 +1,119 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { artworks } from "@/data/catalog";
+import { useCart } from "@/lib/cart-store";
+import { formatNaira } from "@/lib/format";
+import type { Artwork } from "@/lib/types";
+import { buttonClass } from "@/components/ui/button";
+import { MinusIcon, PlusIcon } from "@/components/ui/icons";
+import { EmptyState } from "@/components/ui/primitives";
+
+export interface ResolvedLine {
+  artwork: Artwork;
+  qty: number;
+  max: number;
+  unavailable: boolean;
+}
+
+/** Joins cart lines with the catalogue. Prices always come from the catalogue, never from storage. */
+export function useResolvedCart() {
+  const cart = useCart();
+  const lines: ResolvedLine[] = cart.lines.flatMap((l) => {
+    const artwork = artworks.find((a) => a.slug === l.slug);
+    if (!artwork) return [];
+    const max = Math.max(1, artwork.kind === "original" ? 1 : artwork.stock);
+    return [{ artwork, qty: Math.min(l.qty, max), max, unavailable: artwork.status !== "available" }];
+  });
+  const purchasable = lines.filter((l) => !l.unavailable);
+  const subtotal = purchasable.reduce((n, l) => n + l.artwork.priceKobo * l.qty, 0);
+  return { cart, lines, purchasable, subtotal };
+}
+
+export function CartView() {
+  const { cart, lines, purchasable, subtotal } = useResolvedCart();
+
+  if (lines.length === 0) {
+    return (
+      <EmptyState
+        title="Your cart is empty"
+        body="Browse the collection to find a piece you love, or commission one made for you."
+        action={{ label: "Explore the collection", href: "/shop" }}
+      />
+    );
+  }
+
+  return (
+    <div className="grid gap-10 lg:grid-cols-[1fr_22rem] lg:gap-14">
+      <ul className="flex flex-col border-t border-line">
+        {lines.map(({ artwork, qty, max, unavailable }) => (
+          <li key={artwork.slug} className="grid grid-cols-[5.5rem_1fr] gap-5 border-b border-line py-6 sm:grid-cols-[7rem_1fr_auto]">
+            <Link href={`/artwork/${artwork.slug}`} className="relative block aspect-[4/5] bg-paper ring-1 ring-line">
+              <Image src={artwork.images[0].src} alt={artwork.images[0].alt} fill sizes="112px" className="object-cover p-1.5" />
+            </Link>
+            <div className="flex flex-col gap-1">
+              <Link href={`/artwork/${artwork.slug}`} className="font-serif text-xl text-navy hover:underline">
+                {artwork.title}
+              </Link>
+              <p className="text-[13px] text-stone">{artwork.medium}</p>
+              <p className="text-[13px] text-stone">{artwork.kind === "original" ? "Original" : "Print"}</p>
+              {unavailable && (
+                <p role="alert" className="mt-1 text-[13px] text-danger">
+                  This piece is no longer available and won&apos;t be included in your order.
+                </p>
+              )}
+              <div className="mt-3 flex items-center gap-5">
+                {max > 1 && !unavailable && (
+                  <div className="inline-flex items-center border border-line">
+                    <button type="button" aria-label={`Decrease quantity of ${artwork.title}`} className="flex h-9 w-9 items-center justify-center disabled:opacity-40" disabled={qty <= 1} onClick={() => cart.setQty(artwork.slug, qty - 1, max)}>
+                      <MinusIcon size={16} />
+                    </button>
+                    <span className="w-8 text-center text-sm tabular-nums" aria-live="polite">
+                      {qty}
+                    </span>
+                    <button type="button" aria-label={`Increase quantity of ${artwork.title}`} className="flex h-9 w-9 items-center justify-center disabled:opacity-40" disabled={qty >= max} onClick={() => cart.setQty(artwork.slug, qty + 1, max)}>
+                      <PlusIcon size={16} />
+                    </button>
+                  </div>
+                )}
+                <button type="button" className="text-[13px] text-stone underline underline-offset-4 hover:text-danger" onClick={() => cart.remove(artwork.slug)}>
+                  Remove
+                </button>
+              </div>
+            </div>
+            <p className="col-start-2 text-[15px] font-medium tabular-nums sm:col-start-3 sm:text-right">{formatNaira(artwork.priceKobo * qty)}</p>
+          </li>
+        ))}
+      </ul>
+
+      <aside className="flex h-fit flex-col gap-5 border border-line bg-paper p-6 lg:sticky lg:top-28" aria-label="Order summary">
+        <h2 className="text-2xl text-navy">Summary</h2>
+        <dl className="flex flex-col gap-3 text-sm">
+          <div className="flex justify-between">
+            <dt className="text-stone">Subtotal</dt>
+            <dd className="tabular-nums">{formatNaira(subtotal)}</dd>
+          </div>
+          <div className="flex justify-between">
+            <dt className="text-stone">Delivery</dt>
+            <dd className="text-stone">Confirmed at checkout</dd>
+          </div>
+        </dl>
+        <div className="flex justify-between border-t border-line pt-4">
+          <span className="font-medium">Total before delivery</span>
+          <span className="font-medium tabular-nums">{formatNaira(subtotal)}</span>
+        </div>
+        {purchasable.length > 0 ? (
+          <Link href="/checkout" className={buttonClass("primary", "md", "w-full")}>
+            Continue to checkout
+          </Link>
+        ) : (
+          <p className="text-sm text-stone">Remove unavailable pieces to continue.</p>
+        )}
+        <Link href="/shop" className="text-center text-sm text-stone underline underline-offset-4 hover:text-navy">
+          Continue shopping
+        </Link>
+      </aside>
+    </div>
+  );
+}

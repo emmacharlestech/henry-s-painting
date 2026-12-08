@@ -10,8 +10,9 @@ Built with Next.js 16 (App Router), TypeScript, Tailwind CSS v4, Supabase and Pa
 | Phase | State |
 |---|---|
 | 1. Foundation | Done: project, brand tokens, fonts, holding page |
-| 2. UI/UX design | Draft awaiting approval: [docs/DESIGN-SPEC.md](docs/DESIGN-SPEC.md) |
-| 3–8 | Not started |
+| 2. UI/UX design | Approved: [docs/DESIGN-SPEC.md](docs/DESIGN-SPEC.md) |
+| 3. Frontend | Done: public pages with sample catalogue; forms, cart and checkout send to WhatsApp until Phases 4–5 |
+| 4–8 | Not started |
 
 ## Run locally
 
