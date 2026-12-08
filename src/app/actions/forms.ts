@@ -1,6 +1,8 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { after } from "next/server";
+import { emailStudioAlert } from "@/lib/email";
 import { getSessionUser } from "@/lib/auth";
 import { COMMISSION_BUCKET, backendEnabled } from "@/lib/env";
 import { withinRateLimit } from "@/lib/request";
@@ -59,6 +61,9 @@ export async function submitEnquiry(input: EnquiryInput & { website?: string }):
     console.error("enquiry insert failed", error.message);
     return { ok: false, message: FAILED };
   }
+  after(() => emailStudioAlert(`New message: ${input.topic || "General enquiry"}`, `${input.name.trim()} (${input.phone.trim()}${input.email ? `, ${input.email.trim()}` : ""}) wrote:
+
+${input.message.trim()}`).catch(() => {}));
   return { ok: true };
 }
 
@@ -87,6 +92,10 @@ export async function submitLessonRegistration(input: LessonInput & { website?: 
     console.error("lesson registration insert failed", error.message);
     return { ok: false, message: FAILED };
   }
+  after(() => emailStudioAlert(`New lesson registration: ${input.name.trim()}`, `${input.name.trim()} (${AGE_GROUPS[input.age as keyof typeof AGE_GROUPS]}) wants to learn ${input.interest}.
+Phone: ${input.phone.trim()}${input.guardian ? `
+Guardian: ${input.guardian.trim()}` : ""}${input.notes ? `
+Notes: ${input.notes.trim()}` : ""}`).catch(() => {}));
   return { ok: true };
 }
 
@@ -167,6 +176,10 @@ export async function startCommission(
     uploads.push({ path: signed.path, token: signed.token });
   }
 
+  after(() => emailStudioAlert(`New commission request ${data.reference}`, `${input.name.trim()} (${input.phone.trim()}) wants a ${input.type}.
+Budget: ${input.budget}
+
+${input.idea.trim()}`).catch(() => {}));
   return { ok: true, id: data.id, reference: data.reference, uploads };
 }
 

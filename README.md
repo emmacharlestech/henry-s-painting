@@ -13,7 +13,8 @@ Built with Next.js 16 (App Router), TypeScript, Tailwind CSS v4, Supabase and Pa
 | 2. UI/UX design | Approved: [docs/DESIGN-SPEC.md](docs/DESIGN-SPEC.md) |
 | 3. Frontend | Done: public pages with sample catalogue; forms, cart and checkout send to WhatsApp until Phases 4–5 |
 | 4. Backend | Done: Supabase connected; schema, RLS, auth, accounts and form storage verified ([setup guide](docs/SUPABASE-SETUP.md)) |
-| 5–8 | Not started |
+| 5. Commerce | Built: orders, reservations, Paystack initialise/verify/webhook, tracking, emails. Paused: needs Paystack keys and migration 3; checkout uses WhatsApp until then |
+| 6–8 | Not started |
 
 ## Run locally
 

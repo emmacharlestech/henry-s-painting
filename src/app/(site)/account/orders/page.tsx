@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AccountPage } from "@/components/account/account-page";
 import { StatusBadge, formatDate } from "@/components/account/status";
 import { EmptyState } from "@/components/ui/primitives";
@@ -24,7 +25,9 @@ async function Orders() {
     <ul className="flex flex-col border-t border-line">
       {orders.map((o) => (
         <li key={o.order_number} className="grid gap-2 border-b border-line py-5 sm:grid-cols-[10rem_1fr_auto_auto] sm:items-center sm:gap-6">
-          <span className="font-medium tabular-nums">{o.order_number}</span>
+          <Link href={`/account/orders/${o.order_number}`} className="font-medium text-navy underline-offset-4 tabular-nums hover:underline">
+            {o.order_number}
+          </Link>
           <span className="text-sm text-stone">
             {formatDate(o.created_at)} · {(o.order_items ?? []).map((i) => i.title).join(", ")}
           </span>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart-store";
 import { cn } from "@/lib/format";
 import { site, whatsappLink } from "@/lib/site";
@@ -17,8 +17,25 @@ export const mainNav = [
   { label: "About", href: "/about" },
 ];
 
-export function SiteHeader({ accountsEnabled = false }: { accountsEnabled?: boolean }) {
-  const pathname = usePathname();
+type HeaderProps = { accountsEnabled?: boolean };
+
+/**
+ * The active-link highlight needs the URL, which on some routes is only known at request time.
+ * Rendering the header without it first (Suspense fallback) keeps those pages prerenderable.
+ */
+export function SiteHeader(props: HeaderProps) {
+  return (
+    <Suspense fallback={<HeaderInner {...props} pathname="" />}>
+      <HeaderWithPath {...props} />
+    </Suspense>
+  );
+}
+
+function HeaderWithPath(props: HeaderProps) {
+  return <HeaderInner {...props} pathname={usePathname()} />;
+}
+
+function HeaderInner({ accountsEnabled = false, pathname }: HeaderProps & { pathname: string }) {
   const { count } = useCart();
   const [open, setOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);

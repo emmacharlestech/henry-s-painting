@@ -113,3 +113,28 @@ export function validatePassword(pw: string): string | null {
 export function safeNext(next: string | null | undefined, fallback = "/account") {
   return next && next.startsWith("/") && !next.startsWith("//") ? next : fallback;
 }
+
+export interface CheckoutInput {
+  name: string;
+  phone: string;
+  email: string;
+  fulfilment: "delivery" | "pickup";
+  address: string;
+  city: string;
+  state: string;
+  notes: string;
+  items: { slug: string; qty: number }[];
+  website?: string;
+}
+
+export function validateCheckout(d: CheckoutInput): Errors {
+  const e = validateContact(d);
+  if (!d.email || !EMAIL_RE.test(d.email.trim())) e.email = "Enter your email address for the receipt.";
+  if (d.fulfilment === "delivery") {
+    if (len(d.address) < 5 || len(d.address) > 200) e.address = "Enter your delivery address.";
+    if (len(d.city) < 2 || len(d.city) > 80) e.city = "Enter your city or town.";
+    if (len(d.state) < 2 || len(d.state) > 40) e.state = "Choose your state.";
+  }
+  if (len(d.notes) > 1000) e.notes = "Keep notes under 1,000 characters.";
+  return e;
+}

@@ -28,6 +28,7 @@ const columns = [
     title: "Help",
     links: [
       { label: "Contact", href: "/contact" },
+      { label: "Track your order", href: "/track-order" },
       { label: "Your cart", href: "/cart" },
       { label: "Privacy policy", href: "/privacy" },
       { label: "Terms and conditions", href: "/terms" },
