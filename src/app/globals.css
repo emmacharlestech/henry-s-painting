@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+/*
+ * Henry's Art design tokens (see docs/DESIGN-SPEC.md §3).
+ * Contrast rule: `gold` is for accents on navy only. Use `gold-deep` for gold text on ivory/white.
+ * One deliberate light theme: no dark mode, so artwork colours look the same for everyone.
+ */
+@theme {
+  --color-navy: #111d2d;
+  --color-navy-soft: #1c2a3e;
+  --color-gold: #c6a15b;
+  --color-gold-deep: #8a6a2f;
+  --color-ivory: #f8f6f0;
+  --color-paper: #ffffff;
+  --color-charcoal: #292929;
+  --color-stone: #6b665c;
+  --color-line: #e5dfd2;
+  --color-success: #2e6b4a;
+  --color-warning: #9a6a12;
+  --color-danger: #a23b2e;
+
+  --font-serif: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), "Segoe UI", system-ui, sans-serif;
+
+  --radius-frame: 2px;
+
+  --text-display: 4rem;
+  --text-display--line-height: 4.5rem;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1rem;
+  --text-eyebrow--letter-spacing: 0.16em;
+
+  --ease-gallery: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold-deep);
+    outline-offset: 3px;
+  }
+  .on-navy :focus-visible {
+    outline-color: var(--color-gold);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

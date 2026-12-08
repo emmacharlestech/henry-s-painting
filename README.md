@@ -1,0 +1,30 @@
+# Henry's Art
+
+Website and online shop for **Henry's Art**, an art studio and gallery in Awka, Anambra State.
+*Every Great Design Begins With A Story.*
+
+Built with Next.js 16 (App Router), TypeScript, Tailwind CSS v4, Supabase and Paystack, deployed on Vercel.
+
+## Status
+
+| Phase | State |
+|---|---|
+| 1. Foundation | Done: project, brand tokens, fonts, holding page |
+| 2. UI/UX design | Draft awaiting approval: [docs/DESIGN-SPEC.md](docs/DESIGN-SPEC.md) |
+| 3–8 | Not started |
+
+## Run locally
+
+```bash
+npm install
+cp .env.example .env.local   # fill in values as each phase needs them
+npm run dev                  # http://localhost:3000
+```
+
+## Project rules
+
+- Business details live in `src/lib/site.ts`. Only add facts confirmed by Henry.
+- No fake testimonials, reviews or artworks presented as real.
+- Secret keys (Supabase service role, Paystack secret) are server-only and never use the `NEXT_PUBLIC_` prefix.
+- An order is paid only after server-side Paystack verification or a signature-checked webhook.
+- This uses Next.js 16. Read `node_modules/next/dist/docs/` before relying on older Next.js habits (see `AGENTS.md`).
