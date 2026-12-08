@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CommissionForm } from "@/components/forms/commission-form";
 import { Container, PageHeader } from "@/components/ui/primitives";
+import { backendEnabled } from "@/lib/env";
 
 export const metadata: Metadata = {
   title: "Commission an artwork",
@@ -20,7 +21,7 @@ export default function CommissionPage() {
       />
       <Container className="grid gap-12 py-12 sm:py-16 lg:grid-cols-[1fr_18rem] lg:gap-16">
         <Suspense fallback={<div className="h-96 animate-pulse bg-line/50" />}>
-          <CommissionForm />
+          <CommissionForm online={backendEnabled} />
         </Suspense>
         <aside className="flex flex-col gap-6 text-sm leading-6 text-stone">
           <div className="flex flex-col gap-2 border-t border-navy pt-5">

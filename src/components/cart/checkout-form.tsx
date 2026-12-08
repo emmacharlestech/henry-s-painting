@@ -8,7 +8,7 @@ import { Field, Input, Select, Textarea, describedBy } from "@/components/ui/fie
 import { WhatsAppIcon } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui/primitives";
 import { formatNaira } from "@/lib/format";
-import { useResolvedCart } from "./cart-view";
+import { CartError, CartSkeleton, useResolvedCart } from "./cart-view";
 
 const STATES = [
   "Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue", "Borno", "Cross River", "Delta",
@@ -26,7 +26,7 @@ type Errors = Partial<Record<string, string>>;
  */
 export function CheckoutForm() {
   const p = useId();
-  const { purchasable, subtotal } = useResolvedCart();
+  const { purchasable, subtotal, loading, failed } = useResolvedCart();
   const [errors, setErrors] = useState<Errors>({});
   const [sentUrl, setSentUrl] = useState<string | null>(null);
   const [d, setD] = useState({ name: "", phone: "", email: "", address: "", city: "", state: "", notes: "" });
@@ -43,6 +43,8 @@ export function CheckoutForm() {
     );
   }
 
+  if (failed) return <CartError />;
+  if (loading) return <CartSkeleton />;
   if (purchasable.length === 0) {
     return <EmptyState title="Nothing to check out" body="Your cart is empty or the pieces in it are no longer available." action={{ label: "Explore the collection", href: "/shop" }} />;
   }

@@ -1,5 +1,6 @@
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { backendEnabled } from "@/lib/env";
 
 export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
@@ -10,7 +11,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       >
         Skip to content
       </a>
-      <SiteHeader />
+      <SiteHeader accountsEnabled={backendEnabled} />
       <main id="main" className="flex flex-1 flex-col">
         {children}
       </main>

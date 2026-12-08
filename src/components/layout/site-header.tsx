@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart-store";
 import { cn } from "@/lib/format";
 import { site, whatsappLink } from "@/lib/site";
-import { BagIcon, CloseIcon, MenuIcon, SearchIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { BagIcon, CloseIcon, MenuIcon, SearchIcon, UserIcon, WhatsAppIcon } from "@/components/ui/icons";
 
 export const mainNav = [
   { label: "Shop", href: "/shop" },
@@ -17,7 +17,7 @@ export const mainNav = [
   { label: "About", href: "/about" },
 ];
 
-export function SiteHeader() {
+export function SiteHeader({ accountsEnabled = false }: { accountsEnabled?: boolean }) {
   const pathname = usePathname();
   const { count } = useCart();
   const [open, setOpen] = useState(false);
@@ -70,6 +70,11 @@ export function SiteHeader() {
           <Link href="/shop#search" className="hidden h-10 w-10 items-center justify-center text-navy hover:text-gold-deep sm:inline-flex" aria-label="Search artworks">
             <SearchIcon />
           </Link>
+          {accountsEnabled && (
+            <Link href="/account" className="inline-flex h-10 w-10 items-center justify-center text-navy hover:text-gold-deep" aria-label="Your account">
+              <UserIcon />
+            </Link>
+          )}
           <Link href="/cart" className="relative inline-flex h-10 w-10 items-center justify-center text-navy hover:text-gold-deep" aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}>
             <BagIcon />
             {count > 0 && (

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LessonForm } from "@/components/forms/simple-forms";
 import { Container, PageHeader } from "@/components/ui/primitives";
+import { backendEnabled } from "@/lib/env";
 
 export const metadata: Metadata = {
   title: "Art lessons",
@@ -38,7 +39,7 @@ export default function LessonsPage() {
         </aside>
         <div className="flex flex-col gap-6">
           <h2 className="text-3xl text-navy">Register your interest</h2>
-          <LessonForm />
+          <LessonForm online={backendEnabled} />
         </div>
       </Container>
     </>

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { ContactForm } from "@/components/forms/simple-forms";
 import { PhoneIcon, PinIcon, TikTokIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { Container, PageHeader } from "@/components/ui/primitives";
+import { backendEnabled } from "@/lib/env";
 import { site, whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -19,7 +20,7 @@ export default function ContactPage() {
       <PageHeader eyebrow="Get in touch" title="Contact the studio" intro="Questions about a piece, a commission, printing or lessons. Send a message or visit the studio in Awka." crumbs={[{ label: "Contact" }]} />
       <Container className="grid gap-12 py-12 sm:py-16 lg:grid-cols-[1fr_20rem] lg:gap-16">
         <Suspense fallback={<div className="h-96 animate-pulse bg-line/50" />}>
-          <ContactForm />
+          <ContactForm online={backendEnabled} />
         </Suspense>
         <aside className="flex flex-col gap-8 text-sm">
           <div className="flex flex-col gap-3 border-t border-navy pt-5">

@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/artwork/add-to-cart";
+import { SaveButton } from "@/components/artwork/save-button";
+import { backendEnabled } from "@/lib/env";
 import { ArtworkGrid, AvailabilityBadge } from "@/components/artwork/artwork-card";
 import { buttonClass } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/ui/icons";
@@ -75,7 +77,7 @@ export default async function ArtworkPage(props: PageProps<"/artwork/[slug]">) {
         <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
           <div className="flex items-start justify-center bg-paper p-8 ring-1 ring-line sm:p-14">
             <div className="relative w-full max-w-[22rem] shadow-[0_24px_50px_-28px_rgba(17,29,45,0.5)]">
-              <Image src={image.src} alt={image.alt} width={image.width} height={image.height} priority sizes="(min-width: 1024px) 352px, 80vw" className="h-auto w-full" />
+              <Image src={image.src} alt={image.alt} width={image.width} height={image.height} unoptimized={image.src.endsWith(".svg")} priority sizes="(min-width: 1024px) 352px, 80vw" className="h-auto w-full" />
             </div>
           </div>
 
@@ -96,6 +98,7 @@ export default async function ArtworkPage(props: PageProps<"/artwork/[slug]">) {
             </div>
 
             <AddToCart slug={artwork.slug} status={artwork.status} stock={artwork.stock} />
+            {backendEnabled && !artwork.sample && <SaveButton slug={artwork.slug} />}
 
             <a
               href={whatsappLink(`Hello Henry's Art, I'm interested in "${artwork.title}" (${site.url}/artwork/${artwork.slug}).`)}

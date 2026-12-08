@@ -4,11 +4,13 @@ import { buttonClass } from "@/components/ui/button";
 import { ArrowRightIcon, TikTokIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { Container, Eyebrow, SectionHeading } from "@/components/ui/primitives";
 import { testimonials } from "@/data/testimonials";
-import { countByCategory, getCategories, getFeaturedArtworks, getServices } from "@/lib/catalog";
+import { getCategories, getCategoryCounts, getFeaturedArtworks, getServices } from "@/lib/catalog";
+import { NewsletterForm } from "@/components/forms/newsletter-form";
+import { backendEnabled } from "@/lib/env";
 import { site, whatsappLink } from "@/lib/site";
 
 export default async function HomePage() {
-  const [featured, categories, services] = await Promise.all([getFeaturedArtworks(8), getCategories(), getServices()]);
+  const [featured, categories, services, counts] = await Promise.all([getFeaturedArtworks(8), getCategories(), getServices(), getCategoryCounts()]);
   const wall = featured.slice(0, 4);
 
   const jsonLd = {
@@ -101,7 +103,7 @@ export default async function HomePage() {
           <SectionHeading eyebrow="Browse" title="Collections" />
           <ul className="grid gap-px overflow-hidden border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
             {categories.map((c) => {
-              const n = countByCategory(c.slug);
+              const n = counts[c.slug] ?? 0;
               return (
                 <li key={c.slug} className="bg-paper">
                   <Link href={`/collections/${c.slug}`} className="group flex h-full flex-col gap-3 p-7 transition-colors hover:bg-ivory">
@@ -226,7 +228,17 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 9. Social */}
+      {/* 9. Newsletter (needs the backend to store subscribers) */}
+      {backendEnabled && (
+        <section className="border-t border-line py-16 sm:py-20">
+          <Container className="grid gap-8 lg:grid-cols-[1fr_28rem] lg:items-center lg:gap-16">
+            <SectionHeading eyebrow="Newsletter" title="New work, first" intro="Be the first to see new pieces and hear about art classes. No spam; unsubscribe any time." />
+            <NewsletterForm />
+          </Container>
+        </section>
+      )}
+
+      {/* 10. Social */}
       <section className="border-t border-line bg-paper py-16">
         <Container className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
           <div className="flex flex-col gap-2">

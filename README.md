@@ -12,7 +12,8 @@ Built with Next.js 16 (App Router), TypeScript, Tailwind CSS v4, Supabase and Pa
 | 1. Foundation | Done: project, brand tokens, fonts, holding page |
 | 2. UI/UX design | Approved: [docs/DESIGN-SPEC.md](docs/DESIGN-SPEC.md) |
 | 3. Frontend | Done: public pages with sample catalogue; forms, cart and checkout send to WhatsApp until Phases 4–5 |
-| 4–8 | Not started |
+| 4. Backend | Code ready: schema, RLS, auth, accounts, form storage. Awaiting Supabase project ([setup guide](docs/SUPABASE-SETUP.md)) |
+| 5–8 | Not started |
 
 ## Run locally
 

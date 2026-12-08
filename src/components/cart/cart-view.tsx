@@ -2,39 +2,103 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { artworks } from "@/data/catalog";
+import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart-store";
 import { formatNaira } from "@/lib/format";
-import type { Artwork } from "@/lib/types";
+import type { ArtworkImage, ArtworkKind, ArtworkStatus } from "@/lib/types";
 import { buttonClass } from "@/components/ui/button";
 import { MinusIcon, PlusIcon } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui/primitives";
 
+export interface CartArtwork {
+  slug: string;
+  title: string;
+  medium: string;
+  kind: ArtworkKind;
+  priceKobo: number;
+  stock: number;
+  status: ArtworkStatus;
+  image: ArtworkImage;
+}
+
 export interface ResolvedLine {
-  artwork: Artwork;
+  artwork: CartArtwork;
   qty: number;
   max: number;
   unavailable: boolean;
 }
 
-/** Joins cart lines with the catalogue. Prices always come from the catalogue, never from storage. */
+/**
+ * Joins cart lines with live catalogue details from /api/cart-items.
+ * Prices always come from the catalogue, never from browser storage.
+ * Pieces that have been removed from the catalogue are dropped from the cart.
+ */
 export function useResolvedCart() {
   const cart = useCart();
+  const key = cart.lines.map((l) => l.slug).sort().join(",");
+  const [fetched, setFetched] = useState<{ key: string; items: CartArtwork[] } | null>(null);
+  const [failed, setFailed] = useState(false);
+  const { remove } = cart;
+
+  useEffect(() => {
+    if (!key) return;
+    let cancelled = false;
+    fetch(`/api/cart-items?slugs=${encodeURIComponent(key)}`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((body: { items: CartArtwork[] }) => {
+        if (cancelled) return;
+        setFailed(false);
+        setFetched({ key, items: body.items });
+        const found = new Set(body.items.map((i) => i.slug));
+        key.split(",").filter((s) => !found.has(s)).forEach(remove);
+      })
+      .catch(() => !cancelled && setFailed(true));
+    return () => {
+      cancelled = true;
+    };
+  }, [key, remove]);
+
+  const items = fetched?.items ?? [];
   const lines: ResolvedLine[] = cart.lines.flatMap((l) => {
-    const artwork = artworks.find((a) => a.slug === l.slug);
+    const artwork = items.find((a) => a.slug === l.slug);
     if (!artwork) return [];
     const max = Math.max(1, artwork.kind === "original" ? 1 : artwork.stock);
     return [{ artwork, qty: Math.min(l.qty, max), max, unavailable: artwork.status !== "available" }];
   });
   const purchasable = lines.filter((l) => !l.unavailable);
   const subtotal = purchasable.reduce((n, l) => n + l.artwork.priceKobo * l.qty, 0);
-  return { cart, lines, purchasable, subtotal };
+  const loading = Boolean(key) && fetched?.key !== key && !failed;
+  return { cart, lines, purchasable, subtotal, loading, failed, empty: cart.lines.length === 0 };
+}
+
+export function CartSkeleton() {
+  return (
+    <div aria-label="Loading your cart" className="flex flex-col gap-4">
+      {[0, 1].map((i) => (
+        <div key={i} className="grid grid-cols-[5.5rem_1fr] gap-5 border-b border-line py-6">
+          <div className="aspect-[4/5] animate-pulse bg-line/60" />
+          <div className="flex flex-col gap-2">
+            <div className="h-5 w-1/2 animate-pulse bg-line/60" />
+            <div className="h-4 w-1/3 animate-pulse bg-line/60" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function CartError() {
+  return (
+    <EmptyState title="We couldn't load your cart" body="Check your internet connection and refresh the page. Your cart is still saved." action={{ label: "Back to the shop", href: "/shop" }} />
+  );
 }
 
 export function CartView() {
-  const { cart, lines, purchasable, subtotal } = useResolvedCart();
+  const { cart, lines, purchasable, subtotal, loading, failed, empty } = useResolvedCart();
 
-  if (lines.length === 0) {
+  if (failed) return <CartError />;
+  if (loading) return <CartSkeleton />;
+  if (empty || lines.length === 0) {
     return (
       <EmptyState
         title="Your cart is empty"
@@ -50,7 +114,7 @@ export function CartView() {
         {lines.map(({ artwork, qty, max, unavailable }) => (
           <li key={artwork.slug} className="grid grid-cols-[5.5rem_1fr] gap-5 border-b border-line py-6 sm:grid-cols-[7rem_1fr_auto]">
             <Link href={`/artwork/${artwork.slug}`} className="relative block aspect-[4/5] bg-paper ring-1 ring-line">
-              <Image src={artwork.images[0].src} alt={artwork.images[0].alt} fill sizes="112px" className="object-cover p-1.5" />
+              <Image src={artwork.image.src} alt={artwork.image.alt} unoptimized={artwork.image.src.endsWith(".svg")} fill sizes="112px" className="object-cover p-1.5" />
             </Link>
             <div className="flex flex-col gap-1">
               <Link href={`/artwork/${artwork.slug}`} className="font-serif text-xl text-navy hover:underline">

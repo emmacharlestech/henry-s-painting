@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { NewsletterForm } from "@/components/forms/newsletter-form";
+import { backendEnabled } from "@/lib/env";
 import { site, whatsappLink } from "@/lib/site";
 import { Container } from "@/components/ui/primitives";
 import { InstagramIcon, PhoneIcon, PinIcon, TikTokIcon, WhatsAppIcon } from "@/components/ui/icons";
@@ -70,6 +72,12 @@ export function SiteFooter() {
               </a>
             )}
           </div>
+          {backendEnabled && (
+            <div className="flex max-w-sm flex-col gap-3">
+              <p className="text-eyebrow text-gold uppercase">Newsletter</p>
+              <NewsletterForm tone="dark" />
+            </div>
+          )}
         </div>
 
         <div className="grid gap-10 sm:grid-cols-3">

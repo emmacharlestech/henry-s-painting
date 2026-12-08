@@ -55,6 +55,7 @@ export function ArtworkFrame({
           alt={img.alt}
           fill
           sizes={sizes}
+          unoptimized={img.src.endsWith(".svg")}
           priority={priority}
           className="object-cover transition-transform duration-500 ease-gallery group-hover:scale-[1.03]"
         />

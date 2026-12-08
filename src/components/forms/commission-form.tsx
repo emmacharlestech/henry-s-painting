@@ -3,28 +3,38 @@
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { finishCommission, startCommission } from "@/app/actions/forms";
 import { buttonClass } from "@/components/ui/button";
 import { Field, Input, Select, Textarea, describedBy } from "@/components/ui/fields";
 import { CloseIcon, UploadIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/format";
-import { SentPanel, sendViaWhatsApp } from "./whatsapp-submit";
+import { whatsappLink } from "@/lib/site";
+import { createClient } from "@/lib/supabase/browser";
+import { COMMISSION_BUCKET } from "@/lib/env";
+import {
+  BUDGETS,
+  REFERENCE_MAX_FILES,
+  validateCommissionStep,
+  validateReferenceFile,
+  type CommissionInput,
+  type Errors,
+} from "@/lib/validation";
+import { FormMessage, Honeypot, SentPanel, sendViaWhatsApp } from "./whatsapp-submit";
 
 const TYPES = [
   { value: "painting", label: "Painting", hint: "Portraits and original paintings" },
   { value: "pencil-drawing", label: "Pencil drawing", hint: "Detailed portraits from your photos" },
   { value: "sculpture", label: "Sculpture", hint: "Busts, masks and relief work" },
-  { value: "other", label: "Something else", hint: "Murals, gifts or a new idea" },
+  { value: "other", label: "Something else", hint: "A gift, a special occasion or a new idea" },
 ] as const;
 
-const BUDGETS = ["Under ₦50,000", "₦50,000 – ₦150,000", "₦150,000 – ₦500,000", "₦500,000 – ₦1,000,000", "Above ₦1,000,000", "Not sure yet"];
 const STEPS = ["Type", "Your idea", "Size & budget", "Contact", "Review"];
-const MAX_FILES = 5;
-const MAX_MB = 8;
+const STEP_FIELDS: string[][] = [["type"], ["idea", "files"], ["dimensions", "deadline", "budget"], ["name", "phone", "email", "location"], []];
 
 type Ref = { file: File; url: string };
-type Errors = Partial<Record<string, string>>;
+type Done = { online: false; url: string } | { online: true; reference: string; uploaded: number; failed: number };
 
-export function CommissionForm() {
+export function CommissionForm({ online }: { online: boolean }) {
   const params = useSearchParams();
   const initialType = TYPES.some((t) => t.value === params.get("type")) ? (params.get("type") as string) : "";
   const uid = useId();
@@ -32,9 +42,12 @@ export function CommissionForm() {
 
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<Errors>({});
-  const [sentUrl, setSentUrl] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [progress, setProgress] = useState<string | null>(null);
+  const [done, setDone] = useState<Done | null>(null);
   const [refs, setRefs] = useState<Ref[]>([]);
-  const [data, setData] = useState({
+  const [website, setWebsite] = useState("");
+  const [data, setData] = useState<CommissionInput>({
     type: initialType,
     idea: "",
     dimensions: "",
@@ -45,7 +58,7 @@ export function CommissionForm() {
     email: "",
     location: "",
   });
-  const set = (k: keyof typeof data) => (e: { target: { value: string } }) => setData((d) => ({ ...d, [k]: e.target.value }));
+  const set = (k: keyof CommissionInput) => (e: { target: { value: string } }) => setData((d) => ({ ...d, [k]: e.target.value }));
 
   // Release preview URLs when the component unmounts.
   const refsRef = useRef(refs);
@@ -54,44 +67,37 @@ export function CommissionForm() {
   }, [refs]);
   useEffect(() => () => refsRef.current.forEach((r) => URL.revokeObjectURL(r.url)), []);
 
-  function validate(s: number): Errors {
-    const e: Errors = {};
-    if (s === 0 && !data.type) e.type = "Choose the kind of artwork you want.";
-    if (s === 1 && data.idea.trim().length < 20) e.idea = "Tell us a little more (at least 20 characters).";
-    if (s === 2 && !data.budget) e.budget = "Choose a budget range, or “Not sure yet”.";
-    if (s === 3) {
-      if (data.name.trim().length < 2) e.name = "Enter your name.";
-      if (!/^\+?[\d\s-]{10,15}$/.test(data.phone.trim())) e.phone = "Enter a phone number we can reach you on, e.g. 0803 123 4567.";
-      if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) e.email = "Check the email address.";
-    }
-    return e;
+  function focusHeading() {
+    requestAnimationFrame(() => headingRef.current?.focus());
   }
 
   function go(next: number) {
     if (next > step) {
-      const e = validate(step);
+      const e = validateCommissionStep(step, data);
       setErrors(e);
       if (Object.keys(e).length) return;
     }
+    setMessage(null);
     setStep(next);
-    requestAnimationFrame(() => headingRef.current?.focus());
+    focusHeading();
   }
 
   function addFiles(list: FileList | null) {
     if (!list) return;
     const incoming = Array.from(list);
-    const bad = incoming.find((f) => !f.type.startsWith("image/") || f.size > MAX_MB * 1024 * 1024);
-    const room = MAX_FILES - refs.length;
+    const room = REFERENCE_MAX_FILES - refs.length;
+    const bad = incoming.map(validateReferenceFile).find(Boolean);
     setErrors((e) => ({
       ...e,
-      files: bad ? `Only images up to ${MAX_MB} MB each.` : incoming.length > room ? `You can add up to ${MAX_FILES} images.` : undefined,
+      files: bad ?? (incoming.length > room ? `You can add up to ${REFERENCE_MAX_FILES} photos.` : undefined),
     }));
-    const ok = incoming.filter((f) => f.type.startsWith("image/") && f.size <= MAX_MB * 1024 * 1024).slice(0, room);
+    const ok = incoming.filter((f) => !validateReferenceFile(f)).slice(0, Math.max(0, room));
     setRefs((r) => [...r, ...ok.map((file) => ({ file, url: URL.createObjectURL(file) }))]);
   }
 
-  function submit() {
-    const typeLabel = TYPES.find((t) => t.value === data.type)?.label ?? data.type;
+  const typeLabel = TYPES.find((t) => t.value === data.type)?.label ?? data.type;
+
+  function sendWhatsApp() {
     const url = sendViaWhatsApp([
       "*New commission request*",
       `Type: ${typeLabel}`,
@@ -106,21 +112,66 @@ export function CommissionForm() {
       data.email && `Email: ${data.email.trim()}`,
       data.location && `Location: ${data.location.trim()}`,
     ]);
-    setSentUrl(url);
+    setDone({ online: false, url });
   }
 
-  if (sentUrl) {
-    return (
+  async function submitOnline() {
+    setMessage(null);
+    setProgress("Sending your request…");
+    try {
+      const res = await startCommission({ ...data, website }, refs.map((r) => ({ type: r.file.type, size: r.file.size })));
+      if (!res.ok) {
+        setProgress(null);
+        if (res.errors && Object.keys(res.errors).length) {
+          setErrors(res.errors);
+          const first = Object.keys(res.errors)[0];
+          const target = STEP_FIELDS.findIndex((fields) => fields.includes(first));
+          if (target >= 0) {
+            setStep(target);
+            focusHeading();
+          }
+        }
+        setMessage(res.message ?? null);
+        return;
+      }
+
+      const supabase = createClient();
+      const uploaded: string[] = [];
+      for (const [i, u] of res.uploads.entries()) {
+        setProgress(`Uploading photo ${i + 1} of ${res.uploads.length}…`);
+        const { error } = await supabase.storage.from(COMMISSION_BUCKET).uploadToSignedUrl(u.path, u.token, refs[i].file, { contentType: refs[i].file.type });
+        if (!error) uploaded.push(u.path);
+      }
+      if (uploaded.length) await finishCommission(res.id, uploaded);
+      setDone({ online: true, reference: res.reference, uploaded: uploaded.length, failed: refs.length - uploaded.length });
+    } catch {
+      setMessage("We couldn't reach the server. Check your connection and try again, or send your request on WhatsApp.");
+    } finally {
+      setProgress(null);
+    }
+  }
+
+  if (done) {
+    return done.online ? (
+      <SentPanel
+        title="Request received"
+        reference={done.reference}
+        body="Thank you. Henry will review your idea and contact you with questions or a quote. Keep your reference number for any follow-up."
+        note={done.failed > 0 ? `${done.failed} photo${done.failed > 1 ? "s" : ""} didn't upload. Please send ${done.failed > 1 ? "them" : "it"} on WhatsApp with your reference number.` : undefined}
+        url={whatsappLink(`Hello Henry's Art, I sent commission request ${done.reference} on the website.`)}
+      />
+    ) : (
       <SentPanel
         title="Your request is ready to send"
         body="WhatsApp has opened with your commission details. Press send in WhatsApp and Henry will reply with questions or a quote."
         note={refs.length > 0 ? `Remember to attach your ${refs.length} reference image${refs.length > 1 ? "s" : ""} in the WhatsApp chat.` : undefined}
-        url={sentUrl}
+        url={done.url}
       />
     );
   }
 
   const id = (n: string) => `${uid}-${n}`;
+  const busy = progress !== null;
 
   return (
     <div className="flex flex-col gap-8">
@@ -135,13 +186,15 @@ export function CommissionForm() {
 
       <form
         noValidate
-        className="flex flex-col gap-8 border border-line bg-paper p-6 sm:p-10"
+        className="relative flex flex-col gap-8 border border-line bg-paper p-6 sm:p-10"
         onSubmit={(e) => {
           e.preventDefault();
-          if (step < STEPS.length - 1) go(step + 1);
-          else submit();
+          if (step < STEPS.length - 1) return go(step + 1);
+          if (online) void submitOnline();
+          else sendWhatsApp();
         }}
       >
+        <Honeypot value={website} onChange={setWebsite} />
         <h2 ref={headingRef} tabIndex={-1} className="text-2xl text-navy outline-none sm:text-3xl">
           <span className="sr-only">
             Step {step + 1} of {STEPS.length}:{" "}
@@ -157,7 +210,7 @@ export function CommissionForm() {
                 <label
                   key={t.value}
                   className={cn(
-                    "flex cursor-pointer flex-col gap-1 border p-5 transition-colors",
+                    "flex cursor-pointer flex-col gap-1 border p-5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-gold-deep",
                     data.type === t.value ? "border-navy bg-ivory" : "border-line hover:border-stone",
                   )}
                 >
@@ -178,11 +231,11 @@ export function CommissionForm() {
         {step === 1 && (
           <>
             <Field id={id("idea")} label="Describe your idea" required hint="Who or what is it of? Where will it hang or stand? Any colours, mood or story behind it?" error={errors.idea}>
-              <Textarea id={id("idea")} value={data.idea} onChange={set("idea")} rows={6} aria-invalid={!!errors.idea} aria-describedby={describedBy(id("idea"), "x", errors.idea)} />
+              <Textarea id={id("idea")} value={data.idea} onChange={set("idea")} rows={6} maxLength={4000} aria-invalid={!!errors.idea} aria-describedby={describedBy(id("idea"), "hint", errors.idea)} />
             </Field>
             <div className="flex flex-col gap-3">
               <p className="text-sm font-medium">
-                Reference photos <span className="font-normal text-stone">(optional, up to {MAX_FILES})</span>
+                Reference photos <span className="font-normal text-stone">(optional, up to {REFERENCE_MAX_FILES})</span>
               </p>
               <label
                 htmlFor={id("files")}
@@ -197,9 +250,12 @@ export function CommissionForm() {
                 <span>
                   <span className="text-navy underline underline-offset-4">Choose photos</span> or drag them here
                 </span>
-                <span className="text-[12px]">JPG or PNG, up to {MAX_MB} MB each</span>
+                <span className="text-[12px]">JPG, PNG, WebP or HEIC, up to 8 MB each</span>
               </label>
-              <input id={id("files")} type="file" accept="image/*" multiple className="sr-only" onChange={(e) => addFiles(e.target.files)} />
+              <input id={id("files")} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple className="sr-only" onChange={(e) => {
+                addFiles(e.target.files);
+                e.target.value = "";
+              }} />
               {errors.files && (
                 <p role="alert" className="text-[13px] text-danger">
                   {errors.files}
@@ -225,17 +281,19 @@ export function CommissionForm() {
                   ))}
                 </ul>
               )}
-              <p className="text-[13px] text-stone">For now you&apos;ll attach these photos in WhatsApp when you send your request.</p>
+              <p className="text-[13px] text-stone">
+                {online ? "Photos are stored privately and only the studio can see them." : "For now you'll attach these photos in WhatsApp when you send your request."}
+              </p>
             </div>
           </>
         )}
 
         {step === 2 && (
           <div className="grid gap-6 sm:grid-cols-2">
-            <Field id={id("dim")} label="Size" hint="e.g. 24 × 36 inches, or “life-size bust”">
-              <Input id={id("dim")} value={data.dimensions} onChange={set("dimensions")} />
+            <Field id={id("dimensions")} label="Size" hint="e.g. 24 × 36 inches, or “life-size bust”" error={errors.dimensions}>
+              <Input id={id("dimensions")} value={data.dimensions} onChange={set("dimensions")} maxLength={120} />
             </Field>
-            <Field id={id("deadline")} label="Needed by">
+            <Field id={id("deadline")} label="Needed by" error={errors.deadline}>
               <Input id={id("deadline")} type="date" value={data.deadline} onChange={set("deadline")} />
             </Field>
             <Field id={id("budget")} label="Budget" required error={errors.budget} className="sm:col-span-2">
@@ -260,8 +318,8 @@ export function CommissionForm() {
             <Field id={id("email")} label="Email" error={errors.email}>
               <Input id={id("email")} type="email" autoComplete="email" value={data.email} onChange={set("email")} aria-invalid={!!errors.email} aria-describedby={describedBy(id("email"), undefined, errors.email)} />
             </Field>
-            <Field id={id("loc")} label="City and state">
-              <Input id={id("loc")} autoComplete="address-level2" value={data.location} onChange={set("location")} />
+            <Field id={id("location")} label="City and state" error={errors.location}>
+              <Input id={id("location")} autoComplete="address-level2" value={data.location} onChange={set("location")} />
             </Field>
           </div>
         )}
@@ -269,7 +327,7 @@ export function CommissionForm() {
         {step === 4 && (
           <dl className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-[10rem_1fr]">
             {[
-              ["Type", TYPES.find((t) => t.value === data.type)?.label],
+              ["Type", typeLabel],
               ["Idea", data.idea],
               ["Reference photos", refs.length ? `${refs.length} selected` : "None"],
               ["Size", data.dimensions || "Not specified"],
@@ -282,23 +340,27 @@ export function CommissionForm() {
             ].map(([k, v]) => (
               <div key={k} className="contents">
                 <dt className="text-stone">{k}</dt>
-                <dd className="whitespace-pre-line text-charcoal">{v}</dd>
+                <dd className="break-words whitespace-pre-line text-charcoal">{v}</dd>
               </div>
             ))}
           </dl>
         )}
 
+        <FormMessage message={message} />
+
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
           {step > 0 ? (
-            <button type="button" className={buttonClass("text")} onClick={() => go(step - 1)}>
+            <button type="button" disabled={busy} className={buttonClass("text")} onClick={() => go(step - 1)}>
               Back
             </button>
           ) : (
             <span />
           )}
-          <button type="submit" className={buttonClass("primary")}>
+          <button type="submit" disabled={busy} className={buttonClass("primary")}>
             {step < STEPS.length - 1 ? (
               "Continue"
+            ) : online ? (
+              progress ?? "Send request"
             ) : (
               <>
                 <WhatsAppIcon size={18} /> Send request on WhatsApp
@@ -306,6 +368,9 @@ export function CommissionForm() {
             )}
           </button>
         </div>
+        <p className="sr-only" aria-live="polite">
+          {progress}
+        </p>
       </form>
     </div>
   );

@@ -64,27 +64,36 @@ export function useCart() {
   return {
     lines,
     count: lines.reduce((n, l) => n + l.qty, 0),
-    add(slug: string, max: number) {
-      const current = read();
-      const existing = current.find((l) => l.slug === slug);
-      if (existing) {
-        write(current.map((l) => (l.slug === slug ? { ...l, qty: Math.min(l.qty + 1, max) } : l)));
-      } else {
-        write([...current, { slug, qty: 1 }]);
-      }
-    },
-    setQty(slug: string, qty: number, max: number) {
-      const next = Math.max(1, Math.min(qty, max));
-      write(read().map((l) => (l.slug === slug ? { ...l, qty: next } : l)));
-    },
-    remove(slug: string) {
-      write(read().filter((l) => l.slug !== slug));
-    },
-    clear() {
-      write([]);
-    },
+    add: addToCart,
+    setQty: setCartQty,
+    remove: removeFromCart,
+    clear: clearCart,
     has(slug: string) {
       return lines.some((l) => l.slug === slug);
     },
   };
+}
+
+// Module-level actions so their identity is stable across renders (safe in effect deps).
+function addToCart(slug: string, max: number) {
+  const current = read();
+  const existing = current.find((l) => l.slug === slug);
+  if (existing) {
+    write(current.map((l) => (l.slug === slug ? { ...l, qty: Math.min(l.qty + 1, max) } : l)));
+  } else {
+    write([...current, { slug, qty: 1 }]);
+  }
+}
+
+function setCartQty(slug: string, qty: number, max: number) {
+  const next = Math.max(1, Math.min(qty, max));
+  write(read().map((l) => (l.slug === slug ? { ...l, qty: next } : l)));
+}
+
+function removeFromCart(slug: string) {
+  write(read().filter((l) => l.slug !== slug));
+}
+
+function clearCart() {
+  write([]);
 }
