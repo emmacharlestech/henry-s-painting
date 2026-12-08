@@ -6,7 +6,7 @@ import { getCategories, getCategory, searchArtworks } from "@/lib/catalog";
 
 export async function generateStaticParams() {
   const categories = await getCategories();
-  return categories.map((c) => ({ slug: c.slug }));
+  return categories.length ? categories.map((c) => ({ slug: c.slug })) : [{ slug: "__placeholder__" }];
 }
 
 export async function generateMetadata(props: PageProps<"/collections/[slug]">): Promise<Metadata> {

@@ -314,7 +314,7 @@ Every destructive action asks for confirmation. Every change records who made it
 | 1. Foundation ✅ | Next.js 16 + TypeScript + Tailwind v4 project, brand tokens, fonts, folder structure, GitHub repo | — |
 | 2. UI/UX ✅ (this document) | Design system, page structure, homepage, journeys, admin, responsive plan | **Your approval** |
 | 3. Frontend ✅ | All public pages and components with real business details, using clearly marked sample artwork data until Supabase is connected | Artwork photos and details if available |
-| 4. Backend | Supabase project, migrations, RLS, storage buckets, auth, server data layer | A Supabase project (free tier is fine to start) and its keys |
+| 4. Backend ✅ | Supabase project, migrations, RLS, storage buckets, auth, server data layer | A Supabase project (free tier is fine to start) and its keys |
 | 5. Commerce | Cart, checkout, Paystack initialize/verify/webhook, orders, tracking, emails | Paystack account (test keys first), email provider, delivery rules |
 | 6. Admin | Full dashboard for Henry and the project manager | Both admins' email addresses |
 | 7. Testing | Journey tests, security review, RLS tests, Paystack test-mode payments, mobile and accessibility checks, Lighthouse | — |

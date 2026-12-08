@@ -12,8 +12,11 @@ After them, forms save to the database, accounts work, and the catalogue comes f
 
 1. In the project, open **SQL Editor → New query**.
 2. Paste the whole of [`supabase/migrations/20261208000001_init.sql`](../supabase/migrations/20261208000001_init.sql) and click **Run**. It should finish with "Success. No rows returned".
-3. New query again: paste [`supabase/seed.sql`](../supabase/seed.sql) and **Run**. This adds the four collections and five services only.
-4. Check **Table Editor**: you should see `artworks`, `orders`, `commissions` and the other tables, each marked **RLS enabled**.
+3. New query: paste [`supabase/migrations/20261208000002_grants.sql`](../supabase/migrations/20261208000002_grants.sql) and **Run**. New Supabase projects no longer expose tables to the API automatically; this grants exactly the access the site needs (RLS still controls rows).
+4. New query: paste [`supabase/seed.sql`](../supabase/seed.sql) and **Run**. This adds the four collections and five services only.
+5. Check **Table Editor**: you should see `artworks`, `orders`, `commissions` and the other tables, each marked **RLS enabled**.
+
+Alternatively, put the Session pooler connection string in `.env.local` as `SUPABASE_DB_URL` and run `node scripts/db-apply.mjs`, which applies every migration once and the seed.
 
 ## 3. Authentication settings
 
@@ -56,7 +59,12 @@ Only an owner can change roles, and the last owner can't be removed.
 
 ## 6. Check it works
 
-Run `npm run dev`, then:
+Automated checks (both clean up after themselves):
+
+- `node scripts/verify-backend.mjs`: 31 checks of tables, seed data, storage, RLS isolation between customers and role protection.
+- `npm run build && npm start`, then `node scripts/e2e.mjs`: drives Chrome through the contact, lesson, commission (with photo) and newsletter forms, sign in, profile update and sign out, and confirms each in the database.
+
+By hand, run `npm run dev`, then:
 
 - Register a test account, confirm the email, sign in and see `/account`.
 - Send a contact message, a lesson registration and a commission with a photo. They appear in **Table Editor** (`enquiries`, `lesson_registrations`, `commissions`, `commission_images`) and the photo in **Storage → commission-references**.

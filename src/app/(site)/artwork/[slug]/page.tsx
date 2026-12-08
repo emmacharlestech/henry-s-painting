@@ -15,7 +15,8 @@ import { site, whatsappLink } from "@/lib/site";
 
 export async function generateStaticParams() {
   const all = await getAllArtworks();
-  return all.map((a) => ({ slug: a.slug }));
+  // Next.js needs at least one param at build time; an empty catalogue renders not-found.
+  return all.length ? all.map((a) => ({ slug: a.slug })) : [{ slug: "__placeholder__" }];
 }
 
 export async function generateMetadata(props: PageProps<"/artwork/[slug]">): Promise<Metadata> {

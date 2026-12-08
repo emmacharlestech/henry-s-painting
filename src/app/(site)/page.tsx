@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArtworkFrame, ArtworkGrid } from "@/components/artwork/artwork-card";
 import { buttonClass } from "@/components/ui/button";
 import { ArrowRightIcon, TikTokIcon, WhatsAppIcon } from "@/components/ui/icons";
-import { Container, Eyebrow, SectionHeading } from "@/components/ui/primitives";
+import { Container, EmptyState, Eyebrow, SectionHeading } from "@/components/ui/primitives";
 import { testimonials } from "@/data/testimonials";
 import { getCategories, getCategoryCounts, getFeaturedArtworks, getServices } from "@/lib/catalog";
 import { NewsletterForm } from "@/components/forms/newsletter-form";
@@ -68,14 +68,32 @@ export default async function HomePage() {
             </ul>
           </div>
 
-          {/* Gallery wall: four works hung in a staggered 2×2, echoing the studio's flyer */}
-          <div className="mx-auto grid w-full max-w-[30rem] grid-cols-2 gap-4 sm:gap-6">
-            {wall.map((a, i) => (
-              <Link key={a.slug} href={`/artwork/${a.slug}`} className={`group ${i % 2 === 1 ? "translate-y-8" : ""}`} aria-label={a.title}>
-                <ArtworkFrame artwork={a} priority sizes="(min-width: 1024px) 240px, 45vw" className="shadow-[0_18px_40px_-24px_rgba(17,29,45,0.45)]" />
-              </Link>
-            ))}
-          </div>
+          {wall.length > 0 ? (
+            /* Gallery wall: up to four works hung in a staggered 2×2, echoing the studio's flyer */
+            <div className="mx-auto grid w-full max-w-[30rem] grid-cols-2 gap-4 sm:gap-6">
+              {wall.map((a, i) => (
+                <Link key={a.slug} href={`/artwork/${a.slug}`} className={`group ${i % 2 === 1 ? "translate-y-8" : ""}`} aria-label={a.title}>
+                  <ArtworkFrame artwork={a} priority sizes="(min-width: 1024px) 240px, 45vw" className="shadow-[0_18px_40px_-24px_rgba(17,29,45,0.45)]" />
+                </Link>
+              ))}
+            </div>
+          ) : (
+            /* Before the first artworks are published: a framed list of what the studio makes */
+            <div className="on-navy mx-auto w-full max-w-[30rem] bg-navy p-3 shadow-[0_24px_50px_-28px_rgba(17,29,45,0.6)]">
+              <div className="flex flex-col gap-5 border border-gold/40 px-8 py-10 text-ivory">
+                <p className="text-eyebrow text-gold uppercase">From the studio</p>
+                <ul className="flex flex-col divide-y divide-ivory/10 font-serif text-2xl">
+                  {services.map((s) => (
+                    <li key={s.slug} className="py-3">
+                      <Link href={s.cta.href} className="hover:text-gold">
+                        {s.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )}
         </Container>
       </section>
 
@@ -88,7 +106,15 @@ export default async function HomePage() {
               View all works <ArrowRightIcon size={16} />
             </Link>
           </div>
-          <ArtworkGrid artworks={featured} />
+          {featured.length > 0 ? (
+            <ArtworkGrid artworks={featured} />
+          ) : (
+            <EmptyState
+              title="New work is being added"
+              body="The online collection opens soon. In the meantime, Henry can create a piece for you, or tell you what is available at the studio."
+              action={{ label: "Commission a piece", href: "/commission" }}
+            />
+          )}
           {featured.some((a) => a.sample) && (
             <p className="text-[13px] text-stone">
               Preview: these are Henry&apos;s pieces, but titles and prices are samples until the full catalogue is added.
