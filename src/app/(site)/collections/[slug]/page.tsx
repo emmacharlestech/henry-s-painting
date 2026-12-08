@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ArtworkGrid } from "@/components/artwork/artwork-card";
 import { Container, EmptyState, PageHeader } from "@/components/ui/primitives";
 import { getCategories, getCategory, searchArtworks } from "@/lib/catalog";
@@ -20,8 +21,16 @@ export async function generateMetadata(props: PageProps<"/collections/[slug]">):
   };
 }
 
-export default async function CollectionPage(props: PageProps<"/collections/[slug]">) {
-  const { slug } = await props.params;
+export default function CollectionPage(props: PageProps<"/collections/[slug]">) {
+  return (
+    <Suspense fallback={<div aria-label="Loading collection" className="mx-auto h-96 w-full max-w-7xl animate-pulse bg-line/40" />}>
+      <Collection params={props.params} />
+    </Suspense>
+  );
+}
+
+async function Collection({ params }: { params: PageProps<"/collections/[slug]">["params"] }) {
+  const { slug } = await params;
   const category = await getCategory(slug);
   if (!category) notFound();
   const works = await searchArtworks({ category: slug });

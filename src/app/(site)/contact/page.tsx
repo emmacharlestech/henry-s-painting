@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ContactForm } from "@/components/forms/simple-forms";
-import { PhoneIcon, PinIcon, TikTokIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { InstagramIcon, PhoneIcon, PinIcon, TikTokIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { getSiteContent } from "@/lib/content";
 import { Container, PageHeader } from "@/components/ui/primitives";
 import { backendEnabled } from "@/lib/env";
 import { site, whatsappLink } from "@/lib/site";
@@ -12,8 +13,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
   const { address, contact, social } = site;
+  const content = await getSiteContent();
   const mapQuery = encodeURIComponent(`${address.street}, ${address.city}, ${address.state}`);
   return (
     <>
@@ -36,7 +38,7 @@ export default function ContactPage() {
             <a href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noopener noreferrer" className="text-gold-deep underline underline-offset-4">
               Open in Google Maps
             </a>
-            {contact.hours && <p className="text-stone">{contact.hours}</p>}
+            {content.openingHours && <p className="text-stone">{content.openingHours}</p>}
           </div>
           <div className="flex flex-col gap-3 border-t border-navy pt-5">
             <h2 className="font-serif text-lg text-navy">Call or message</h2>
@@ -46,9 +48,9 @@ export default function ContactPage() {
             <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 hover:text-navy">
               <WhatsAppIcon size={18} className="text-gold-deep" /> WhatsApp {contact.phoneDisplay}
             </a>
-            {contact.email && (
-              <a href={`mailto:${contact.email}`} className="hover:text-navy">
-                {contact.email}
+            {content.contactEmail && (
+              <a href={`mailto:${content.contactEmail}`} className="hover:text-navy">
+                {content.contactEmail}
               </a>
             )}
           </div>
@@ -57,7 +59,13 @@ export default function ContactPage() {
             <a href={social.tiktok.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 hover:text-navy">
               <TikTokIcon size={17} className="text-gold-deep" /> TikTok {social.tiktok.label}
             </a>
-            <p className="text-stone">Instagram: {social.instagram.label}</p>
+            {content.instagramUrl ? (
+              <a href={content.instagramUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 hover:text-navy">
+                <InstagramIcon size={18} className="text-gold-deep" /> Instagram {social.instagram.label}
+              </a>
+            ) : (
+              <p className="text-stone">Instagram: {social.instagram.label}</p>
+            )}
           </div>
         </aside>
       </Container>

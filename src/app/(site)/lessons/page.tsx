@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { LessonForm } from "@/components/forms/simple-forms";
 import { Container, PageHeader } from "@/components/ui/primitives";
+import { getOpenLessons } from "@/lib/content";
 import { backendEnabled } from "@/lib/env";
+import { formatNaira } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Art lessons",
@@ -9,7 +11,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/lessons" },
 };
 
-export default function LessonsPage() {
+export default async function LessonsPage() {
+  const programmes = await getOpenLessons();
   return (
     <>
       <PageHeader
@@ -38,6 +41,25 @@ export default function LessonsPage() {
           </div>
         </aside>
         <div className="flex flex-col gap-6">
+          {programmes.length > 0 && (
+            <section className="flex flex-col gap-4">
+              <h2 className="text-3xl text-navy">Current programmes</h2>
+              <ul className="grid gap-4 sm:grid-cols-2">
+                {programmes.map((l) => (
+                  <li key={l.slug} className="flex flex-col gap-2 border border-line bg-paper p-5">
+                    <h3 className="font-serif text-xl text-navy">{l.name}</h3>
+                    {l.audience && <p className="text-sm text-stone">{l.audience}</p>}
+                    {l.description && <p className="text-sm leading-6">{l.description}</p>}
+                    <p className="mt-auto pt-2 text-sm">
+                      {l.schedule}
+                      {l.schedule && l.feeKobo != null && " · "}
+                      {l.feeKobo != null && <strong className="font-medium tabular-nums">{formatNaira(l.feeKobo)}</strong>}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <h2 className="text-3xl text-navy">Register your interest</h2>
           <LessonForm online={backendEnabled} />
         </div>

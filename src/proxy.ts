@@ -4,7 +4,7 @@ import { backendEnabled, supabasePublishableKey, supabaseUrl } from "@/lib/env";
 
 /**
  * Refreshes the Supabase session cookie on each request and sends signed-out
- * visitors away from /account. This is only an optimistic check: every account
+ * visitors away from /account and /admin. This is only an optimistic check: every account
  * page and server action verifies the user again, and RLS protects the data.
  */
 export async function proxy(request: NextRequest) {
@@ -32,7 +32,7 @@ export async function proxy(request: NextRequest) {
   const signedIn = Boolean(data?.claims?.sub);
 
   const { pathname, search } = request.nextUrl;
-  if (!signedIn && pathname.startsWith("/account")) {
+  if (!signedIn && (pathname.startsWith("/account") || pathname.startsWith("/admin"))) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = `?next=${encodeURIComponent(pathname + search)}`;

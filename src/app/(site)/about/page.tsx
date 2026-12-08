@@ -4,6 +4,7 @@ import { ArtworkFrame } from "@/components/artwork/artwork-card";
 import { buttonClass } from "@/components/ui/button";
 import { Container, PageHeader } from "@/components/ui/primitives";
 import { getFeaturedArtworks } from "@/lib/catalog";
+import { getSiteContent } from "@/lib/content";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -12,27 +13,19 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about" },
 };
 
-/* Henry's biography and portrait go here once he supplies them (see docs/DESIGN-SPEC.md, "Content we still need"). */
+/* Henry's story is edited in Admin → Content. */
 export default async function AboutPage() {
-  const works = (await getFeaturedArtworks(3)).slice(0, 3);
+  const [featured, content] = await Promise.all([getFeaturedArtworks(3), getSiteContent()]);
+  const works = featured.slice(0, 3);
   return (
     <>
       <PageHeader eyebrow="About" title="About Henry" crumbs={[{ label: "About" }]} />
       <Container className="grid gap-12 py-12 sm:py-16 lg:grid-cols-[1.2fr_0.8fr] lg:gap-20">
         <div className="flex max-w-[62ch] flex-col gap-6 text-lg leading-8 text-charcoal">
           <p className="font-serif text-2xl leading-10 text-navy italic">&ldquo;{site.tagline}.&rdquo;</p>
-          <p>
-            Henry&apos;s Art is the studio and gallery of the artist Henry, at Shop No. 20, De Patricks Plaza on Ziks
-            Avenue in Awka, Anambra State.
-          </p>
-          <p>
-            The studio works across painting, pencil drawing and sculpture, from realist portraits to sculpted masks
-            and relief work. It also offers printing and teaches art to children, teens and adults.
-          </p>
-          <p>
-            Most pieces begin as a conversation. Whether you are buying from the collection or commissioning something
-            new, Henry starts with the story behind it.
-          </p>
+          {content.about.map((para) => (
+            <p key={para.slice(0, 40)}>{para}</p>
+          ))}
           <div className="flex flex-wrap gap-3 pt-2">
             <Link href="/shop" className={buttonClass("primary")}>
               See the collection

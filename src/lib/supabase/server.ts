@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { supabasePublishableKey, supabaseUrl } from "@/lib/env";
 
 /**
@@ -10,6 +11,8 @@ import { supabasePublishableKey, supabaseUrl } from "@/lib/env";
  */
 export async function createClient() {
   const cookieStore = await cookies();
+  // Per-user data is never part of a prefetch; Supabase also reads the clock (token expiry).
+  await connection();
   return createServerClient(supabaseUrl, supabasePublishableKey, {
     cookies: {
       getAll() {

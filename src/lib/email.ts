@@ -68,3 +68,29 @@ export async function emailStudioAlert(subject: string, body: string) {
   const studio = await studioInbox();
   if (studio) await send(studio, subject, body);
 }
+
+const STATUS_TEXT: Record<string, string> = {
+  processing: "is being prepared",
+  ready: "is ready",
+  shipped: "is on its way",
+  delivered: "has been delivered",
+  cancelled: "has been cancelled",
+  refunded: "has been refunded",
+};
+
+export async function emailOrderStatus(orderNumber: string, status: string, note: string | null) {
+  const { data: o } = await createAdminClient().from("orders").select("email, full_name, fulfilment").eq("order_number", orderNumber).single();
+  if (!o || !STATUS_TEXT[status]) return;
+  const ready = status === "ready" && o.fulfilment === "pickup" ? " for collection at the studio" : "";
+  await send(
+    o.email,
+    `Your order ${orderNumber} ${STATUS_TEXT[status]}${ready}`,
+    `Hello ${o.full_name.split(" ")[0]},\n\nYour order ${orderNumber} ${STATUS_TEXT[status]}${ready}.${note ? `\n\n${note}` : ""}\n\nTrack it at ${site.url}/track-order${footer}`,
+  );
+}
+
+export async function emailCommissionUpdate(reference: string, message: string) {
+  const { data: c } = await createAdminClient().from("commissions").select("email, full_name").eq("reference", reference).single();
+  if (!c?.email) return;
+  await send(c.email, `Update on your commission ${reference}`, `Hello ${c.full_name.split(" ")[0]},\n\n${message}${footer}`);
+}

@@ -3,14 +3,15 @@ import { ArtworkFrame, ArtworkGrid } from "@/components/artwork/artwork-card";
 import { buttonClass } from "@/components/ui/button";
 import { ArrowRightIcon, TikTokIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { Container, EmptyState, Eyebrow, SectionHeading } from "@/components/ui/primitives";
-import { testimonials } from "@/data/testimonials";
 import { getCategories, getCategoryCounts, getFeaturedArtworks, getServices } from "@/lib/catalog";
+import { getSiteContent } from "@/lib/content";
 import { NewsletterForm } from "@/components/forms/newsletter-form";
 import { backendEnabled } from "@/lib/env";
 import { site, whatsappLink } from "@/lib/site";
 
 export default async function HomePage() {
-  const [featured, categories, services, counts] = await Promise.all([getFeaturedArtworks(8), getCategories(), getServices(), getCategoryCounts()]);
+  const [featured, categories, services, counts, content] = await Promise.all([getFeaturedArtworks(8), getCategories(), getServices(), getCategoryCounts(), getSiteContent()]);
+  const { testimonials } = content;
   const wall = featured.slice(0, 4);
 
   const jsonLd = {
@@ -28,7 +29,7 @@ export default async function HomePage() {
       addressRegion: site.address.state,
       addressCountry: "NG",
     },
-    sameAs: [site.social.tiktok.url, site.social.instagram.url].filter(Boolean),
+    sameAs: [site.social.tiktok.url, content.instagramUrl].filter(Boolean),
   };
 
   return (
@@ -44,8 +45,7 @@ export default async function HomePage() {
               Every great design begins with a&nbsp;<em className="text-gold-deep">story</em>.
             </h1>
             <p className="max-w-[52ch] text-lg leading-8 text-stone">
-              Original paintings, pencil portraits and sculpture by Henry, made in his studio on Ziks Avenue. Choose a
-              finished piece from the collection, or commission one that tells your own story.
+              {content.homeIntro}
             </p>
             <div className="flex flex-wrap gap-3">
               <Link href="/shop" className={buttonClass("primary")}>

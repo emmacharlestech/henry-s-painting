@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { AddToCart } from "@/components/artwork/add-to-cart";
 import { SaveButton } from "@/components/artwork/save-button";
 import { backendEnabled } from "@/lib/env";
@@ -32,8 +33,30 @@ export async function generateMetadata(props: PageProps<"/artwork/[slug]">): Pro
   };
 }
 
-export default async function ArtworkPage(props: PageProps<"/artwork/[slug]">) {
-  const { slug } = await props.params;
+export default function ArtworkPage(props: PageProps<"/artwork/[slug]">) {
+  return (
+    <Suspense fallback={<ArtworkSkeleton />}>
+      <ArtworkDetail params={props.params} />
+    </Suspense>
+  );
+}
+
+function ArtworkSkeleton() {
+  return (
+    <Container className="grid gap-10 py-12 lg:grid-cols-[1.1fr_0.9fr]" aria-label="Loading artwork">
+      <div className="aspect-[4/5] animate-pulse bg-line/50" />
+      <div className="flex flex-col gap-4">
+        <div className="h-10 w-2/3 animate-pulse bg-line/50" />
+        <div className="h-5 w-1/3 animate-pulse bg-line/50" />
+        <div className="h-24 animate-pulse bg-line/50" />
+      </div>
+    </Container>
+  );
+}
+
+/** Params are read inside Suspense so artworks published after the build render on demand (ISR). */
+async function ArtworkDetail({ params }: { params: PageProps<"/artwork/[slug]">["params"] }) {
+  const { slug } = await params;
   const artwork = await getArtwork(slug);
   if (!artwork) notFound();
   const [category, related] = await Promise.all([getCategory(artwork.categorySlug), getRelatedArtworks(artwork)]);

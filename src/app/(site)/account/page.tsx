@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AccountPage } from "@/components/account/account-page";
 import { ProfileForm } from "@/components/account/profile-form";
+import { buttonClass } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -11,16 +12,23 @@ async function Overview() {
   const user = await requireUser("/account");
   const supabase = await createClient();
   const [profile, orders, commissions, saved] = await Promise.all([
-    supabase.from("profiles").select("full_name, phone, marketing_opt_in").eq("id", user.id).single(),
+    supabase.from("profiles").select("full_name, phone, marketing_opt_in, role").eq("id", user.id).single(),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("user_id", user.id),
     supabase.from("commissions").select("id", { count: "exact", head: true }).eq("user_id", user.id),
     supabase.from("saved_artworks").select("artwork_id", { count: "exact", head: true }).eq("user_id", user.id),
   ]);
-  const p = profile.data ?? { full_name: null, phone: null, marketing_opt_in: false };
+  const p = profile.data ?? { full_name: null, phone: null, marketing_opt_in: false, role: "customer" };
 
   return (
     <div className="flex flex-col gap-10">
-      <h2 className="text-3xl text-navy">Welcome{p.full_name ? `, ${p.full_name.split(" ")[0]}` : ""}</h2>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 className="text-3xl text-navy">Welcome{p.full_name ? `, ${p.full_name.split(" ")[0]}` : ""}</h2>
+        {(p.role === "admin" || p.role === "owner") && (
+          <Link href="/admin" className={buttonClass("primary", "sm")}>
+            Open admin dashboard
+          </Link>
+        )}
+      </div>
       <ul className="grid gap-px border border-line bg-line sm:grid-cols-3">
         {[
           ["Orders", orders.count ?? 0, "/account/orders"],

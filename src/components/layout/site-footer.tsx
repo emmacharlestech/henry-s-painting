@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { NewsletterForm } from "@/components/forms/newsletter-form";
+import { getSiteContent } from "@/lib/content";
 import { backendEnabled } from "@/lib/env";
 import { site, whatsappLink } from "@/lib/site";
 import { Container } from "@/components/ui/primitives";
@@ -36,8 +37,9 @@ const columns = [
   },
 ];
 
-export function SiteFooter() {
+export async function SiteFooter() {
   const { address, contact, social } = site;
+  const { instagramUrl } = await getSiteContent();
   return (
     <footer className="on-navy mt-auto bg-navy text-ivory">
       <Container className="grid gap-12 py-16 lg:grid-cols-[1.3fr_2fr] lg:py-20">
@@ -67,8 +69,8 @@ export function SiteFooter() {
             <a href={social.tiktok.url} target="_blank" rel="noopener noreferrer" aria-label={`TikTok ${social.tiktok.label}`} className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gold/40 text-gold hover:border-gold hover:text-ivory">
               <TikTokIcon size={17} />
             </a>
-            {social.instagram.url && (
-              <a href={social.instagram.url} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gold/40 text-gold hover:border-gold hover:text-ivory">
+            {instagramUrl && (
+              <a href={instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gold/40 text-gold hover:border-gold hover:text-ivory">
                 <InstagramIcon size={18} />
               </a>
             )}
