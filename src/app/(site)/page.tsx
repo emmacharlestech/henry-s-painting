@@ -13,6 +13,8 @@ export default async function HomePage() {
   const [featured, categories, services, counts, content] = await Promise.all([getFeaturedArtworks(8), getCategories(), getServices(), getCategoryCounts(), getSiteContent()]);
   const { testimonials } = content;
   const wall = featured.slice(0, 4);
+  // Keep the featured grid in full rows of four once there are enough works.
+  const featuredRows = featured.length > 4 ? featured.slice(0, featured.length - (featured.length % 4)) : featured;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -37,25 +39,27 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* 1. Hero */}
-      <section className="border-b border-line">
-        <Container className="grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-24">
+      <section className="on-navy relative overflow-hidden bg-navy text-ivory">
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-40 h-[28rem] w-[28rem] rounded-full border border-gold/15" />
+        <div aria-hidden="true" className="pointer-events-none absolute top-1/2 right-[-12rem] h-[36rem] w-[36rem] -translate-y-1/2 rounded-full bg-navy-soft" />
+        <Container className="relative grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-24">
           <div className="flex flex-col gap-7">
-            <Eyebrow>Studio &amp; Gallery · Awka, Anambra</Eyebrow>
-            <h1 className="text-[2.5rem] leading-[3rem] text-navy sm:text-[3.25rem] sm:leading-[3.75rem] lg:text-display">
-              Every great design begins with a&nbsp;<em className="text-gold-deep">story</em>.
+            <Eyebrow className="text-gold">Studio &amp; Gallery · Awka, Anambra</Eyebrow>
+            <h1 className="text-[2.5rem] leading-[3rem] sm:text-[3.25rem] sm:leading-[3.75rem] lg:text-display text-ivory">
+              Every great design begins with a&nbsp;<em className="text-gold">story</em>.
             </h1>
-            <p className="max-w-[52ch] text-lg leading-8 text-stone">
+            <p className="max-w-[52ch] text-lg leading-8 text-ivory/75">
               {content.homeIntro}
             </p>
             <div className="flex flex-wrap gap-3">
-              <Link href="/shop" className={buttonClass("primary")}>
+              <Link href="/shop" className={buttonClass("gold")}>
                 Explore the collection
               </Link>
-              <Link href="/commission" className={buttonClass("outline")}>
+              <Link href="/commission" className={buttonClass("outline-light")}>
                 Commission a piece
               </Link>
             </div>
-            <ul className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-[13px] text-stone">
+            <ul className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-[13px] text-ivory/70">
               <li>Delivery across Nigeria</li>
               <li aria-hidden="true" className="text-line">
                 |
@@ -73,7 +77,7 @@ export default async function HomePage() {
             <div className="mx-auto grid w-full max-w-[30rem] grid-cols-2 gap-4 sm:gap-6">
               {wall.map((a, i) => (
                 <Link key={a.slug} href={`/artwork/${a.slug}`} className={`group ${i % 2 === 1 ? "translate-y-8" : ""}`} aria-label={a.title}>
-                  <ArtworkFrame artwork={a} priority sizes="(min-width: 1024px) 240px, 45vw" className="shadow-[0_18px_40px_-24px_rgba(17,29,45,0.45)]" />
+                  <ArtworkFrame artwork={a} priority sizes="(min-width: 1024px) 240px, 45vw" className="shadow-[0_24px_50px_-20px_rgba(0,0,0,0.7)] ring-1 ring-gold/30" />
                 </Link>
               ))}
             </div>
@@ -107,7 +111,7 @@ export default async function HomePage() {
             </Link>
           </div>
           {featured.length > 0 ? (
-            <ArtworkGrid artworks={featured} />
+            <ArtworkGrid artworks={featuredRows} />
           ) : (
             <EmptyState
               title="New work is being added"
@@ -124,15 +128,15 @@ export default async function HomePage() {
       </section>
 
       {/* 3. Categories */}
-      <section className="border-y border-line bg-paper py-20 sm:py-24">
+      <section className="bg-sand py-20 sm:py-24">
         <Container className="flex flex-col gap-12">
           <SectionHeading eyebrow="Browse" title="Collections" />
-          <ul className="grid gap-px overflow-hidden border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {categories.map((c) => {
               const n = counts[c.slug] ?? 0;
               return (
-                <li key={c.slug} className="bg-paper">
-                  <Link href={`/collections/${c.slug}`} className="group flex h-full flex-col gap-3 p-7 transition-colors hover:bg-ivory">
+                <li key={c.slug}>
+                  <Link href={`/collections/${c.slug}`} className="group flex h-full flex-col gap-3 border-t-4 border-gold bg-paper p-7 shadow-[0_12px_30px_-22px_rgba(17,29,45,0.5)] transition-colors hover:bg-navy [&:hover_*]:text-ivory">
                     <span className="text-[12px] tracking-wide text-stone tabular-nums">
                       {n} {n === 1 ? "work" : "works"}
                     </span>
@@ -168,20 +172,20 @@ export default async function HomePage() {
       </section>
 
       {/* 5. Services */}
-      <section className="border-t border-line py-20 sm:py-24">
+      <section className="on-navy bg-navy py-20 text-ivory sm:py-24">
         <Container className="flex flex-col gap-12">
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <SectionHeading eyebrow="What we do" title="Services" />
-            <Link href="/services" className={buttonClass("text")}>
+            <SectionHeading light eyebrow="What we do" title="Services" />
+            <Link href="/services" className={buttonClass("text", "md", "text-gold! decoration-gold/60 hover:decoration-gold")}>
               All services <ArrowRightIcon size={16} />
             </Link>
           </div>
           <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
             {services.map((s) => (
-              <li key={s.slug} className="flex flex-col gap-3 border-t border-navy pt-5">
-                <h3 className="text-xl text-navy">{s.name}</h3>
-                <p className="text-sm leading-6 text-stone">{s.summary}</p>
-                <Link href={s.cta.href} className="mt-auto pt-2 text-sm text-gold-deep underline-offset-4 hover:underline">
+              <li key={s.slug} className="flex flex-col gap-3 border-t-2 border-gold pt-5">
+                <h3 className="text-xl text-ivory">{s.name}</h3>
+                <p className="text-sm leading-6 text-ivory/70">{s.summary}</p>
+                <Link href={s.cta.href} className="mt-auto pt-2 text-sm text-gold underline-offset-4 hover:underline">
                   {s.cta.label}
                 </Link>
               </li>
@@ -191,26 +195,26 @@ export default async function HomePage() {
       </section>
 
       {/* 6. Commission band */}
-      <section className="on-navy bg-navy py-20 text-ivory sm:py-24">
+      <section className="bg-gold py-20 text-navy sm:py-24 [&_p]:text-navy/85">
         <Container className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-20">
           <div className="flex flex-col gap-6">
-            <SectionHeading light eyebrow="Commissions" title="Have a story to tell?" intro="A portrait of someone you love, a sculpture for your home or office, a painting for a special day. Tell Henry what you have in mind." />
+            <SectionHeading eyebrow="Commissions" title="Have a story to tell?" intro="A portrait of someone you love, a sculpture for your home or office, a painting for a special day. Tell Henry what you have in mind." />
             <div className="flex flex-wrap gap-3">
-              <Link href="/commission" className={buttonClass("gold")}>
+              <Link href="/commission" className={buttonClass("primary")}>
                 Start a commission
               </Link>
-              <a href={whatsappLink("Hello Henry's Art, I'd like to discuss a commission.")} target="_blank" rel="noopener noreferrer" className={buttonClass("outline-light")}>
+              <a href={whatsappLink("Hello Henry's Art, I'd like to discuss a commission.")} target="_blank" rel="noopener noreferrer" className={buttonClass("outline")}>
                 <WhatsAppIcon size={18} /> Discuss on WhatsApp
               </a>
             </div>
           </div>
-          <ol className="grid gap-px bg-ivory/10 sm:grid-cols-3">
+          <ol className="grid gap-4 sm:grid-cols-3">
             {[
               ["Share your idea", "Describe what you want and send reference photos."],
               ["Receive a quote", "Henry confirms size, medium, price and timing."],
               ["Watch it come to life", "Your piece is made by hand and delivered to you."],
             ].map(([title, body], i) => (
-              <li key={title} className="flex flex-col gap-3 bg-navy p-6">
+              <li key={title} className="on-navy flex flex-col gap-3 bg-navy p-6 text-ivory">
                 <span className="font-serif text-3xl text-gold tabular-nums">{i + 1}</span>
                 <span className="font-serif text-lg">{title}</span>
                 <span className="text-sm leading-6 text-ivory/70">{body}</span>
@@ -221,8 +225,8 @@ export default async function HomePage() {
       </section>
 
       {/* 7. Art lessons */}
-      <section className="py-20 sm:py-24">
-        <Container className="grid gap-10 border border-line bg-paper p-8 sm:p-12 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:gap-16">
+      <section className="bg-sand py-20 sm:py-24">
+        <Container className="grid gap-10 border-l-4 border-gold bg-paper p-8 shadow-[0_16px_40px_-28px_rgba(17,29,45,0.5)] sm:p-12 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:gap-16">
           <SectionHeading eyebrow="Learning of Art" title="Learn to draw, paint and sculpt" intro="Art lessons at the studio with a working artist. Register your interest and the studio will contact you with the next class details." />
           <div className="flex lg:justify-end">
             <Link href="/lessons" className={buttonClass("primary")}>
@@ -256,16 +260,16 @@ export default async function HomePage() {
 
       {/* 9. Newsletter (needs the backend to store subscribers) */}
       {backendEnabled && (
-        <section className="border-t border-line py-16 sm:py-20">
+        <section className="on-navy bg-navy-soft py-16 text-ivory sm:py-20">
           <Container className="grid gap-8 lg:grid-cols-[1fr_28rem] lg:items-center lg:gap-16">
-            <SectionHeading eyebrow="Newsletter" title="New work, first" intro="Be the first to see new pieces and hear about art classes. No spam; unsubscribe any time." />
-            <NewsletterForm />
+            <SectionHeading light eyebrow="Newsletter" title="New work, first" intro="Be the first to see new pieces and hear about art classes. No spam; unsubscribe any time." />
+            <NewsletterForm tone="dark" />
           </Container>
         </section>
       )}
 
       {/* 10. Social */}
-      <section className="border-t border-line bg-paper py-16">
+      <section className="bg-sand py-16">
         <Container className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
           <div className="flex flex-col gap-2">
             <Eyebrow>From the studio</Eyebrow>

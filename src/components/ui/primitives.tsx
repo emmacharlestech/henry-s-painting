@@ -58,21 +58,25 @@ export function PageHeader({
   crumbs?: { label: string; href?: string }[];
 }) {
   return (
-    <header className="border-b border-line bg-ivory">
-      <Container className="flex flex-col gap-6 py-12 sm:py-16">
-        {crumbs && <Breadcrumbs items={crumbs} />}
-        <SectionHeading as="h1" eyebrow={eyebrow} title={title} intro={intro} />
+    <header className="on-navy relative overflow-hidden bg-navy text-ivory">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full border border-gold/20" />
+      <div aria-hidden="true" className="pointer-events-none absolute -top-10 -right-10 h-44 w-44 rounded-full border border-gold/15" />
+      <Container className="relative flex flex-col gap-6 py-12 sm:py-16">
+        {crumbs && <Breadcrumbs items={crumbs} light />}
+        <SectionHeading as="h1" light eyebrow={eyebrow} title={title} intro={intro} />
       </Container>
+      <div aria-hidden="true" className="h-1 bg-gradient-to-r from-gold via-gold-deep to-gold" />
     </header>
   );
 }
 
-export function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
+export function Breadcrumbs({ items, light = false }: { items: { label: string; href?: string }[]; light?: boolean }) {
+  const hover = light ? "hover:text-gold" : "hover:text-navy";
   return (
     <nav aria-label="Breadcrumb">
-      <ol className="flex flex-wrap items-center gap-2 text-[13px] text-stone">
+      <ol className={cn("flex flex-wrap items-center gap-2 text-[13px]", light ? "text-ivory/60" : "text-stone")}>
         <li>
-          <Link href="/" className="hover:text-navy">
+          <Link href="/" className={hover}>
             Home
           </Link>
         </li>
@@ -80,11 +84,11 @@ export function Breadcrumbs({ items }: { items: { label: string; href?: string }
           <li key={item.label} className="flex items-center gap-2">
             <span aria-hidden="true">/</span>
             {item.href ? (
-              <Link href={item.href} className="hover:text-navy">
+              <Link href={item.href} className={hover}>
                 {item.label}
               </Link>
             ) : (
-              <span aria-current="page" className="text-charcoal">
+              <span aria-current="page" className={light ? "text-ivory" : "text-charcoal"}>
                 {item.label}
               </span>
             )}

@@ -56,11 +56,11 @@ function HeaderInner({ accountsEnabled = false, pathname }: HeaderProps & { path
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-ivory/95 backdrop-blur supports-[backdrop-filter]:bg-ivory/85">
+    <header className="on-navy sticky top-0 z-40 border-b border-gold/30 bg-navy/95 text-ivory backdrop-blur supports-[backdrop-filter]:bg-navy/90">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:h-20 lg:px-10">
         <Link href="/" className="flex flex-col leading-none" aria-label={`${site.name}, home`}>
-          <span className="font-serif text-[1.375rem] tracking-[0.06em] text-navy uppercase lg:text-2xl">{site.name}</span>
-          <span className="mt-1 hidden text-[10px] tracking-[0.24em] text-gold-deep uppercase sm:block">Studio &amp; Gallery · Awka</span>
+          <span className="font-serif text-[1.375rem] tracking-[0.06em] text-ivory uppercase lg:text-2xl">{site.name}</span>
+          <span className="mt-1 hidden text-[10px] tracking-[0.24em] text-gold uppercase sm:block">Studio &amp; Gallery · Awka</span>
         </Link>
 
         <nav aria-label="Main" className="hidden lg:block">
@@ -71,9 +71,9 @@ function HeaderInner({ accountsEnabled = false, pathname }: HeaderProps & { path
                   href={item.href}
                   aria-current={isActive(item.href) ? "page" : undefined}
                   className={cn(
-                    "relative py-2 text-sm text-charcoal transition-colors hover:text-navy",
-                    "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-gold-deep after:transition-transform after:duration-300",
-                    "hover:after:scale-x-100 aria-[current=page]:text-navy aria-[current=page]:after:scale-x-100",
+                    "relative py-2 text-sm text-ivory/75 transition-colors hover:text-ivory",
+                    "after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-300",
+                    "hover:after:scale-x-100 aria-[current=page]:text-gold aria-[current=page]:after:scale-x-100",
                   )}
                 >
                   {item.label}
@@ -84,25 +84,25 @@ function HeaderInner({ accountsEnabled = false, pathname }: HeaderProps & { path
         </nav>
 
         <div className="flex items-center gap-1">
-          <Link href="/shop#search" className="hidden h-10 w-10 items-center justify-center text-navy hover:text-gold-deep sm:inline-flex" aria-label="Search artworks">
+          <Link href="/shop#search" className="hidden h-10 w-10 items-center justify-center text-ivory hover:text-gold sm:inline-flex" aria-label="Search artworks">
             <SearchIcon />
           </Link>
           {accountsEnabled && (
-            <Link href="/account" className="inline-flex h-10 w-10 items-center justify-center text-navy hover:text-gold-deep" aria-label="Your account">
+            <Link href="/account" className="inline-flex h-10 w-10 items-center justify-center text-ivory hover:text-gold" aria-label="Your account">
               <UserIcon />
             </Link>
           )}
-          <Link href="/cart" className="relative inline-flex h-10 w-10 items-center justify-center text-navy hover:text-gold-deep" aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}>
+          <Link href="/cart" className="relative inline-flex h-10 w-10 items-center justify-center text-ivory hover:text-gold" aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}>
             <BagIcon />
             {count > 0 && (
-              <span className="absolute top-1 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-navy px-1 text-[10px] font-medium text-ivory tabular-nums">
+              <span className="absolute top-1 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-semibold text-navy tabular-nums">
                 {count}
               </span>
             )}
           </Link>
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center text-navy lg:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center text-ivory lg:hidden"
             aria-label="Open menu"
             aria-expanded={open}
             aria-controls="mobile-menu"
