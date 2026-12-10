@@ -6,6 +6,7 @@ import { Container, EmptyState, Eyebrow, SectionHeading } from "@/components/ui/
 import { getCategories, getCategoryCounts, getFeaturedArtworks, getServices } from "@/lib/catalog";
 import { getSiteContent } from "@/lib/content";
 import { NewsletterForm } from "@/components/forms/newsletter-form";
+import { HeroBackdrop } from "@/components/home/hero-backdrop";
 import { backendEnabled } from "@/lib/env";
 import { site, whatsappLink } from "@/lib/site";
 
@@ -40,8 +41,7 @@ export default async function HomePage() {
 
       {/* 1. Hero */}
       <section className="on-navy relative overflow-hidden bg-navy text-ivory">
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-40 h-[28rem] w-[28rem] rounded-full border border-gold/15" />
-        <div aria-hidden="true" className="pointer-events-none absolute top-1/2 right-[-12rem] h-[36rem] w-[36rem] -translate-y-1/2 rounded-full bg-navy-soft" />
+        <HeroBackdrop />
         <Container className="relative grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-24">
           <div className="flex flex-col gap-7">
             <Eyebrow className="text-gold">Studio &amp; Gallery · Awka, Anambra</Eyebrow>
