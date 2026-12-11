@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArtworkFrame } from "@/components/artwork/artwork-card";
 import { buttonClass } from "@/components/ui/button";
@@ -36,6 +37,9 @@ export default async function AboutPage() {
           </div>
         </div>
         <div className="grid grid-cols-2 gap-5 self-start">
+          <div className="relative col-span-2 aspect-[4/3] overflow-hidden rounded-card shadow-[0_24px_50px_-28px_rgba(17,29,45,0.55)] ring-1 ring-line">
+            <Image src="/media/gallery-interior.jpg" alt="Framed paintings hung on dark walls in a softly lit gallery" fill sizes="(min-width: 1024px) 420px, 90vw" className="object-cover" />
+          </div>
           {works.map((a, i) => (
             <Link key={a.slug} href={`/artwork/${a.slug}`} className={`group ${i === 0 ? "col-span-2 mx-auto w-2/3" : ""}`} aria-label={a.title}>
               <ArtworkFrame artwork={a} sizes="(min-width: 1024px) 220px, 45vw" />

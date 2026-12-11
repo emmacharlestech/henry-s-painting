@@ -24,6 +24,9 @@ export default async function LessonsPage() {
       />
       <Container className="grid gap-12 py-12 sm:py-16 lg:grid-cols-[18rem_1fr] lg:gap-16">
         <aside className="flex flex-col gap-6 text-sm leading-6 text-stone">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-card ring-1 ring-line max-lg:mx-auto max-lg:w-full max-lg:max-w-sm">
+            <Image src="/media/studio-brushes.jpg" alt="Paint brushes in jars beside a palette and tubes of paint" fill sizes="(min-width: 1024px) 288px, 384px" className="object-cover" />
+          </div>
           <div className="flex flex-col gap-2 border-t border-navy pt-5">
             <h2 className="font-serif text-lg text-navy">What you can learn</h2>
             <ul className="flex flex-col gap-1.5">
