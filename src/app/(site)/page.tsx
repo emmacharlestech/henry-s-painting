@@ -162,11 +162,11 @@ export default async function HomePage() {
         <Container className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
           <div className="relative aspect-[4/3] overflow-hidden rounded-card shadow-[0_24px_50px_-28px_rgba(17,29,45,0.55)] ring-1 ring-line lg:aspect-square">
             <Image
-              src="/media/gallery-interior.jpg"
-              alt="Framed paintings hung on dark walls in a softly lit gallery"
+              src="/media/commission-portrait.jpg"
+              alt="An artist painting a watercolour portrait at a work table"
               fill
               sizes="(min-width: 1280px) 560px, (min-width: 1024px) 45vw, 100vw"
-              className="object-cover object-[50%_40%]"
+              className="object-cover"
             />
           </div>
           <div className="flex flex-col gap-6 text-lg leading-8 text-stone">
@@ -257,8 +257,8 @@ export default async function HomePage() {
           </div>
           <div className="relative aspect-[4/3] overflow-hidden rounded-card ring-1 ring-line">
             <Image
-              src="/media/studio-brushes.jpg"
-              alt="Paint brushes in jars beside a palette and tubes of paint"
+              src="/media/lessons-workshop.jpg"
+              alt="A workshop table laid out with palettes, paints, brushes and watercolour portraits"
               fill
               sizes="(min-width: 1280px) 460px, (min-width: 1024px) 38vw, 90vw"
               className="object-cover"
