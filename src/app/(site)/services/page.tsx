@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { buttonClass } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/ui/icons";
@@ -18,6 +19,9 @@ export default async function ServicesPage() {
     <>
       <PageHeader eyebrow="What we do" title="Services" intro="From a single pencil portrait to a sculpture for a public space, every piece is made by hand at the studio in Awka." crumbs={[{ label: "Services" }]} />
       <Container className="py-12 sm:py-16">
+        <div className="relative mb-12 aspect-[16/9] overflow-hidden rounded-card ring-1 ring-line sm:aspect-[12/5]">
+          <Image src="/media/services-mural.jpg" alt="An artist in blue gloves painting a large mural with a fine brush" fill preload sizes="(min-width: 1280px) 1216px, 100vw" className="object-cover object-[55%_50%]" />
+        </div>
         <ul className="flex flex-col">
           {services.map((s, i) => (
             <li key={s.slug} id={s.slug} className="grid scroll-mt-28 gap-6 border-t border-line py-10 first:border-navy lg:grid-cols-[4rem_1fr_1.2fr_auto] lg:gap-10">

@@ -28,7 +28,7 @@ export default async function CollectionsPage() {
                   {cover ? (
                     <ArtworkFrame artwork={cover} sizes="144px" />
                   ) : (
-                    <div className="flex aspect-[4/5] items-center justify-center bg-paper p-3 text-center text-[12px] text-stone ring-1 ring-line">
+                    <div className="flex aspect-[4/5] items-center justify-center rounded-card bg-paper p-3 text-center text-[12px] text-stone ring-1 ring-line">
                       New work coming soon
                     </div>
                   )}

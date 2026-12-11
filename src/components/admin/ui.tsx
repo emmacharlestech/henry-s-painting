@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Children, cloneElement, Fragment, isValidElement } from "react";
 import { cn } from "@/lib/format";
 
 export function AdminHeader({ title, description, actions, back }: { title: string; description?: string; actions?: React.ReactNode; back?: { href: string; label: string } }) {
@@ -52,12 +53,30 @@ export function Stat({ label, value, hint, href, tone }: { label: string; value:
   );
 }
 
-/** Table that scrolls sideways inside its own box on small screens. */
+/** Gives each <Td> in each <tr> its column name, so phones can show "Status: Paid" style cards. */
+function labelCells(rows: React.ReactNode, head: string[]): React.ReactNode {
+  return Children.map(rows, (row) => {
+    if (!isValidElement<{ children?: React.ReactNode }>(row)) return row;
+    if (row.type === Fragment) return labelCells(row.props.children, head);
+    if (row.type !== "tr") return row;
+    let i = 0;
+    return cloneElement(
+      row,
+      undefined,
+      Children.map(row.props.children, (cell) => (isValidElement(cell) && cell.type === Td ? cloneElement(cell as React.ReactElement<TdProps>, { label: head[i++] }) : cell)),
+    );
+  });
+}
+
+/**
+ * Desktop/tablet: a normal table. Phones (< 768 px): each row becomes a card, and each cell shows its column
+ * name beside the value, so nothing has to scroll sideways.
+ */
 export function Table({ head, children, empty }: { head: string[]; children: React.ReactNode; empty?: string }) {
   return (
-    <div className="overflow-x-auto border border-line bg-paper">
-      <table className="w-full min-w-[40rem] text-left text-sm">
-        <thead className="border-b border-line bg-ivory text-[12px] tracking-wide text-stone uppercase">
+    <div className="border border-line bg-paper md:overflow-x-auto">
+      <table className="w-full text-left text-sm max-md:block md:min-w-[40rem]">
+        <thead className="border-b border-line bg-ivory text-[12px] tracking-wide text-stone uppercase max-md:sr-only">
           <tr>
             {head.map((h) => (
               <th key={h} scope="col" className="px-4 py-3 font-medium">
@@ -66,15 +85,32 @@ export function Table({ head, children, empty }: { head: string[]; children: Rea
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-line">{children}</tbody>
+        <tbody className="divide-y divide-line max-md:block max-md:[&>tr]:block max-md:[&>tr]:py-3">{labelCells(children, head)}</tbody>
       </table>
       {empty && <p className="px-4 py-10 text-center text-stone">{empty}</p>}
     </div>
   );
 }
 
-export function Td({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <td className={cn("px-4 py-3 align-top", className)}>{children}</td>;
+type TdProps = { children: React.ReactNode; className?: string; label?: string };
+
+export function Td({ children, className, label }: TdProps) {
+  return (
+    <td
+      data-label={label || undefined}
+      className={cn(
+        "px-4 py-3 align-top",
+        // Phones: label column + value column; cells without a label (e.g. actions) span the full width.
+        "max-md:grid max-md:grid-cols-[7.5rem_minmax(0,1fr)] max-md:gap-3 max-md:py-1.5 max-md:break-words",
+        "max-md:before:pt-0.5 max-md:before:text-[11px] max-md:before:tracking-wide max-md:before:text-stone max-md:before:uppercase max-md:before:content-[attr(data-label)]",
+        "max-md:[&:not([data-label])]:block",
+        className,
+      )}
+    >
+      {/* One wrapper so multi-part cells stay in the value column; pills keep their natural width. */}
+      <div className="min-w-0 max-md:justify-self-start">{children}</div>
+    </td>
+  );
 }
 
 export function Pill({ children, tone = "neutral" }: { children: React.ReactNode; tone?: "neutral" | "good" | "warn" | "bad" | "info" }) {

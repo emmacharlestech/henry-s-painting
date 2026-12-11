@@ -48,14 +48,15 @@ export function ArtworkFrame({
 }) {
   const img = artwork.images[0];
   return (
-    <div className={cn("relative bg-paper p-[7%] ring-1 ring-line", className)}>
-      <div className="relative aspect-[4/5] overflow-hidden bg-ivory">
+    <div className={cn("relative rounded-card bg-paper p-[7%] ring-1 ring-line", className)}>
+      <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-ivory">
         <Image
           src={img.src}
           alt={img.alt}
           fill
           sizes={sizes}
           unoptimized={img.src.endsWith(".svg")}
+          quality={85}
           priority={priority}
           className="object-cover transition-transform duration-500 ease-gallery group-hover:scale-[1.03]"
         />
@@ -69,7 +70,7 @@ export function ArtworkCard({ artwork, priority }: { artwork: Artwork; priority?
     <article className="group relative flex flex-col gap-4">
       <ArtworkFrame artwork={artwork} priority={priority} sizes="(min-width: 1024px) 22vw, (min-width: 640px) 30vw, 46vw" />
       {artwork.sample && (
-        <span className="absolute top-3 left-3 bg-navy/85 px-2 py-0.5 text-[10px] tracking-[0.14em] text-ivory uppercase">
+        <span className="absolute top-3 left-3 rounded-sm bg-navy/85 px-2 py-0.5 text-[10px] tracking-[0.14em] text-ivory uppercase">
           Sample
         </span>
       )}
@@ -91,14 +92,18 @@ export function ArtworkCard({ artwork, priority }: { artwork: Artwork; priority?
   );
 }
 
-export function ArtworkGrid({ artworks, priorityCount = 0 }: { artworks: Artwork[]; priorityCount?: number }) {
+/** `heading` adds a visually hidden h2 for pages where the grid sits straight under the h1 (cards use h3). */
+export function ArtworkGrid({ artworks, priorityCount = 0, heading }: { artworks: Artwork[]; priorityCount?: number; heading?: string }) {
   return (
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-8 lg:gap-y-14">
-      {artworks.map((a, i) => (
-        <li key={a.slug}>
-          <ArtworkCard artwork={a} priority={i < priorityCount} />
-        </li>
-      ))}
-    </ul>
+    <>
+      {heading && <h2 className="sr-only">{heading}</h2>}
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-8 lg:gap-y-14">
+        {artworks.map((a, i) => (
+          <li key={a.slug}>
+            <ArtworkCard artwork={a} priority={i < priorityCount} />
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

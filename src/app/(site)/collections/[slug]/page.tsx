@@ -45,7 +45,7 @@ async function Collection({ params }: { params: PageProps<"/collections/[slug]">
       />
       <Container className="py-12 sm:py-16">
         {works.length > 0 ? (
-          <ArtworkGrid artworks={works} priorityCount={4} />
+          <ArtworkGrid artworks={works} priorityCount={4} heading="Works in this collection" />
         ) : (
           <EmptyState
             title={`No ${category.name.toLowerCase()} listed yet`}

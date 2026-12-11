@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AddToCart } from "@/components/artwork/add-to-cart";
+import { MobileBuyBar } from "@/components/artwork/mobile-buy-bar";
 import { SaveButton } from "@/components/artwork/save-button";
 import { backendEnabled } from "@/lib/env";
 import { ArtworkGrid, AvailabilityBadge } from "@/components/artwork/artwork-card";
@@ -29,7 +30,7 @@ export async function generateMetadata(props: PageProps<"/artwork/[slug]">): Pro
     title: artwork.title,
     description: `${artwork.title}: ${artwork.medium}. ${artwork.description}`.slice(0, 160),
     alternates: { canonical: `/artwork/${artwork.slug}` },
-    openGraph: { title: artwork.title, description: artwork.description, images: [{ url: image.src, alt: image.alt }] },
+    openGraph: { siteName: site.name, locale: "en_NG", title: artwork.title, description: artwork.description, images: [{ url: image.src, alt: image.alt }] },
   };
 }
 
@@ -44,7 +45,7 @@ export default function ArtworkPage(props: PageProps<"/artwork/[slug]">) {
 function ArtworkSkeleton() {
   return (
     <Container className="grid gap-10 py-12 lg:grid-cols-[1.1fr_0.9fr]" aria-label="Loading artwork">
-      <div className="aspect-[4/5] animate-pulse bg-line/50" />
+      <div className="aspect-[4/5] animate-pulse rounded-card bg-line/50" />
       <div className="flex flex-col gap-4">
         <div className="h-10 w-2/3 animate-pulse bg-line/50" />
         <div className="h-5 w-1/3 animate-pulse bg-line/50" />
@@ -67,7 +68,7 @@ async function ArtworkDetail({ params }: { params: PageProps<"/artwork/[slug]">[
     "@type": "Product",
     name: artwork.title,
     description: artwork.description,
-    image: `${site.url}${image.src}`,
+    image: new URL(image.src, site.url).href,
     brand: { "@type": "Brand", name: site.name },
     offers: {
       "@type": "Offer",
@@ -99,9 +100,9 @@ async function ArtworkDetail({ params }: { params: PageProps<"/artwork/[slug]">[
         />
 
         <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
-          <div className="flex items-start justify-center bg-paper p-8 ring-1 ring-line sm:p-14">
-            <div className="relative w-full max-w-[22rem] shadow-[0_24px_50px_-28px_rgba(17,29,45,0.5)]">
-              <Image src={image.src} alt={image.alt} width={image.width} height={image.height} unoptimized={image.src.endsWith(".svg")} priority sizes="(min-width: 1024px) 352px, 80vw" className="h-auto w-full" />
+          <div className="-mx-4 flex items-start justify-center bg-paper px-6 py-8 ring-1 ring-line sm:mx-0 sm:rounded-card sm:p-14">
+            <div className="relative w-full max-w-[22rem] overflow-hidden rounded-md shadow-[0_24px_50px_-28px_rgba(17,29,45,0.5)]">
+              <Image src={image.src} alt={image.alt} width={image.width} height={image.height} unoptimized={image.src.endsWith(".svg")} quality={85} priority sizes="(min-width: 1024px) 352px, 90vw" className="h-auto w-full" />
             </div>
           </div>
 
@@ -116,12 +117,14 @@ async function ArtworkDetail({ params }: { params: PageProps<"/artwork/[slug]">[
               <p className="text-stone">{artwork.medium}</p>
             </div>
 
+            <div id="buy-panel" className="flex flex-col gap-7">
             <div className="flex items-center gap-5 border-y border-line py-5">
               <span className="text-2xl font-medium text-charcoal tabular-nums">{formatNaira(artwork.priceKobo)}</span>
               <AvailabilityBadge status={artwork.status} />
             </div>
 
             <AddToCart slug={artwork.slug} status={artwork.status} stock={artwork.stock} />
+            </div>
             {backendEnabled && !artwork.sample && <SaveButton slug={artwork.slug} />}
 
             <a
@@ -161,6 +164,8 @@ async function ArtworkDetail({ params }: { params: PageProps<"/artwork/[slug]">[
           </Container>
         </section>
       )}
+
+      <MobileBuyBar slug={artwork.slug} title={artwork.title} price={formatNaira(artwork.priceKobo)} status={artwork.status} stock={artwork.stock} />
     </>
   );
 }

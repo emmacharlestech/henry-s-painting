@@ -76,7 +76,7 @@ export function CartSkeleton() {
     <div aria-label="Loading your cart" className="flex flex-col gap-4">
       {[0, 1].map((i) => (
         <div key={i} className="grid grid-cols-[5.5rem_1fr] gap-5 border-b border-line py-6">
-          <div className="aspect-[4/5] animate-pulse bg-line/60" />
+          <div className="aspect-[4/5] animate-pulse rounded-lg bg-line/60" />
           <div className="flex flex-col gap-2">
             <div className="h-5 w-1/2 animate-pulse bg-line/60" />
             <div className="h-4 w-1/3 animate-pulse bg-line/60" />
@@ -113,8 +113,8 @@ export function CartView() {
       <ul className="flex flex-col border-t border-line">
         {lines.map(({ artwork, qty, max, unavailable }) => (
           <li key={artwork.slug} className="grid grid-cols-[5.5rem_1fr] gap-5 border-b border-line py-6 sm:grid-cols-[7rem_1fr_auto]">
-            <Link href={`/artwork/${artwork.slug}`} className="relative block aspect-[4/5] bg-paper ring-1 ring-line">
-              <Image src={artwork.image.src} alt={artwork.image.alt} unoptimized={artwork.image.src.endsWith(".svg")} fill sizes="112px" className="object-cover p-1.5" />
+            <Link href={`/artwork/${artwork.slug}`} className="relative block aspect-[4/5] overflow-hidden rounded-lg bg-paper ring-1 ring-line">
+              <Image src={artwork.image.src} alt={artwork.image.alt} unoptimized={artwork.image.src.endsWith(".svg")} fill sizes="112px" className="rounded-md object-cover p-1.5" />
             </Link>
             <div className="flex flex-col gap-1">
               <Link href={`/artwork/${artwork.slug}`} className="font-serif text-xl text-navy hover:underline">
@@ -130,18 +130,18 @@ export function CartView() {
               <div className="mt-3 flex items-center gap-5">
                 {max > 1 && !unavailable && (
                   <div className="inline-flex items-center border border-line">
-                    <button type="button" aria-label={`Decrease quantity of ${artwork.title}`} className="flex h-9 w-9 items-center justify-center disabled:opacity-40" disabled={qty <= 1} onClick={() => cart.setQty(artwork.slug, qty - 1, max)}>
+                    <button type="button" aria-label={`Decrease quantity of ${artwork.title}`} className="flex h-11 w-11 items-center justify-center disabled:opacity-40" disabled={qty <= 1} onClick={() => cart.setQty(artwork.slug, qty - 1, max)}>
                       <MinusIcon size={16} />
                     </button>
                     <span className="w-8 text-center text-sm tabular-nums" aria-live="polite">
                       {qty}
                     </span>
-                    <button type="button" aria-label={`Increase quantity of ${artwork.title}`} className="flex h-9 w-9 items-center justify-center disabled:opacity-40" disabled={qty >= max} onClick={() => cart.setQty(artwork.slug, qty + 1, max)}>
+                    <button type="button" aria-label={`Increase quantity of ${artwork.title}`} className="flex h-11 w-11 items-center justify-center disabled:opacity-40" disabled={qty >= max} onClick={() => cart.setQty(artwork.slug, qty + 1, max)}>
                       <PlusIcon size={16} />
                     </button>
                   </div>
                 )}
-                <button type="button" className="text-[13px] text-stone underline underline-offset-4 hover:text-danger" onClick={() => cart.remove(artwork.slug)}>
+                <button type="button" className="inline-flex min-h-11 items-center text-[13px] text-stone underline underline-offset-4 hover:text-danger" onClick={() => cart.remove(artwork.slug)}>
                   Remove
                 </button>
               </div>

@@ -6,8 +6,9 @@ export function Container({ className, children }: { className?: string; childre
   return <div className={cn("mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10", className)}>{children}</div>;
 }
 
-export function Eyebrow({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <p className={cn("text-eyebrow uppercase text-gold-deep", className)}>{children}</p>;
+export function Eyebrow({ className, children, light = false }: { className?: string; children: React.ReactNode; light?: boolean }) {
+  // gold on navy, gold-deep on light backgrounds (gold-deep on navy fails contrast).
+  return <p className={cn("text-eyebrow uppercase", light ? "text-gold" : "text-gold-deep", className)}>{children}</p>;
 }
 
 export function SectionHeading({
@@ -27,7 +28,7 @@ export function SectionHeading({
 }) {
   return (
     <div className={cn("flex flex-col gap-4", align === "center" && "items-center text-center")}>
-      {eyebrow && <Eyebrow className={light ? "text-gold" : undefined}>{eyebrow}</Eyebrow>}
+      {eyebrow && <Eyebrow light={light}>{eyebrow}</Eyebrow>}
       <Tag
         className={cn(
           Tag === "h1" ? "text-[2.125rem] leading-[2.625rem] sm:text-5xl sm:leading-[3.5rem]" : "text-[1.75rem] leading-9 sm:text-4xl sm:leading-[2.75rem]",

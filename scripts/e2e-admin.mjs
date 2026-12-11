@@ -178,7 +178,6 @@ try {
 } catch (e) {
   check("unexpected error", false, e.message);
 } finally {
-  await b.close();
   // Restore and clean up
   if (orderNumber) await db.from("orders").delete().eq("order_number", orderNumber);
   if (commissionRef) await db.from("commissions").delete().eq("reference", commissionRef);
@@ -188,8 +187,26 @@ try {
     await db.from("artworks").delete().eq("id", artworkId);
   }
   if (before.zone) await db.from("delivery_zones").update({ fee_kobo: before.zone.fee_kobo, is_active: before.zone.is_active, estimated_days: before.zone.estimated_days }).eq("id", before.zone.id);
-  if (before.intro) await db.from("site_content").update({ value: before.intro.value }).eq("key", "home.intro");
-  else await db.from("site_content").delete().eq("key", "home.intro");
+  // Put the intro back through the admin form while still signed in: unlike a direct database write, the save
+  // action refreshes the site's "catalog" cache, so the test text, artwork and fee stop being served at once.
+  let restoredViaUi = false;
+  try {
+    await b.goto("/admin/content");
+    const original = JSON.stringify(before.intro?.value ?? ""); // empty = clear, the site shows its default text
+    await b.evaluate(`(()=>{const f=[...document.querySelectorAll("form")].find(f=>f.querySelector('input[name="key"]')?.value==="home.intro");const t=f.querySelector("textarea");
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set.call(t,${original});t.dispatchEvent(new Event("input",{bubbles:true}));f.querySelector("button").click()})()`);
+    await b.waitFor(`document.body.innerText.includes("The site is updated") || document.body.innerText.includes("The site shows its default text")`, "intro restored");
+    await b.goto("/");
+    restoredViaUi = !(await b.evaluate(b.hasText(`E2E intro ${stamp}`)));
+    check("homepage no longer shows the test introduction", restoredViaUi);
+  } catch (e) {
+    check("intro restored through the dashboard", false, e.message);
+  }
+  await b.close();
+  if (!restoredViaUi) {
+    if (before.intro) await db.from("site_content").update({ value: before.intro.value }).eq("key", "home.intro");
+    else await db.from("site_content").delete().eq("key", "home.intro");
+  }
   await db.from("audit_log").delete().gte("created_at", new Date(stamp).toISOString());
   await db.from("rate_limit_hits").delete().gte("hit_at", new Date(stamp - 60000).toISOString());
   for (const id of users) await db.auth.admin.deleteUser(id);

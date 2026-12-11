@@ -17,6 +17,9 @@ export function ShopFilters({ categories, resultCount }: { categories: Category[
   const params = useSearchParams();
   const [pending, startTransition] = useTransition();
   const [q, setQ] = useState(params.get("q") ?? "");
+  // Phones: category, price and sort fold behind a "Filters" button so the artworks start higher up.
+  const [open, setOpen] = useState(false);
+  const refineCount = ["category", "min", "max", "sort"].filter((k) => params.get(k)).length;
 
   function update(changes: Record<string, string | null>) {
     const next = new URLSearchParams(params.toString());
@@ -57,7 +60,22 @@ export function ShopFilters({ categories, resultCount }: { categories: Category[
         </button>
       </form>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-[1.2fr_0.8fr_0.8fr_1fr]">
+      <button
+        type="button"
+        className={buttonClass("outline", "md", "w-full justify-between md:hidden")}
+        aria-expanded={open}
+        aria-controls="shop-refine"
+        onClick={() => setOpen((o) => !o)}
+      >
+        <span>
+          Filters &amp; sort{refineCount > 0 && <span className="ml-2 rounded-full bg-navy px-2 py-0.5 text-[12px] text-ivory tabular-nums">{refineCount}</span>}
+        </span>
+        <span aria-hidden="true" className={`transition-transform ${open ? "rotate-180" : ""}`}>
+          ▾
+        </span>
+      </button>
+
+      <div id="shop-refine" className={`${open ? "grid" : "hidden"} grid-cols-2 gap-3 md:grid md:grid-cols-[1.2fr_0.8fr_0.8fr_1fr]`}>
         <div className="col-span-2 flex flex-col gap-1.5 md:col-span-1">
           <label htmlFor="shop-category" className="text-[13px] font-medium">
             Category
@@ -110,10 +128,10 @@ export function ShopFilters({ categories, resultCount }: { categories: Category[
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-        <label className="flex cursor-pointer items-center gap-2.5 text-sm">
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
           <input
             type="checkbox"
-            className="h-4 w-4 accent-navy"
+            className="h-5 w-5 accent-navy"
             checked={params.get("available") === "1"}
             onChange={(e) => update({ available: e.target.checked ? "1" : null })}
           />

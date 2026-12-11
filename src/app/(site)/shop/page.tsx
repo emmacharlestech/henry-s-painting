@@ -38,7 +38,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/shop">["sea
     <>
       <ShopFilters categories={categories} resultCount={results.length} />
       {results.length > 0 ? (
-        <ArtworkGrid artworks={results} priorityCount={4} />
+        <ArtworkGrid artworks={results} priorityCount={4} heading="Artworks" />
       ) : (
         <EmptyState
           title="No artworks match"
@@ -76,7 +76,7 @@ function ShopSkeleton() {
       <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4 lg:gap-x-8">
         {Array.from({ length: 4 }, (_, i) => (
           <li key={i} className="flex flex-col gap-4">
-            <div className="aspect-[4/5] animate-pulse bg-line/60" />
+            <div className="aspect-[4/5] animate-pulse rounded-card bg-line/60" />
             <div className="h-4 w-2/3 animate-pulse bg-line/60" />
             <div className="h-4 w-1/3 animate-pulse bg-line/60" />
           </li>

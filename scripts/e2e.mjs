@@ -126,7 +126,10 @@ try {
 
   await step("home renders", async () => {
     await goto("/");
-    check("homepage loads with empty catalogue message", await evaluate(hasText("New work is being added")));
+    // Expectation follows the live catalogue: featured works when any are published, else the empty-state message.
+    const { data: featured } = await admin.from("artworks").select("title").eq("is_published", true).eq("is_featured", true).limit(1);
+    if (featured?.length) check("homepage shows a featured artwork", await evaluate(hasText(featured[0].title)), featured[0].title);
+    else check("homepage loads with empty catalogue message", await evaluate(hasText("New work is being added")));
   });
 
   await step("contact form", async () => {

@@ -121,6 +121,15 @@ async function Overview() {
               <p className="text-sm text-stone">Sales will appear here once orders are paid.</p>
             )}
           </Panel>
+          <Panel title="Visitors">
+            <p className="text-sm leading-6 text-stone">
+              Page views, the most-viewed artworks and where visitors come from are in{" "}
+              <a href="https://vercel.com/dashboard" target="_blank" rel="noopener noreferrer" className="text-gold-deep underline underline-offset-4">
+                Vercel
+              </a>{" "}
+              → project <span className="font-medium text-charcoal">henrys-art</span> → Analytics. Admin pages are not counted.
+            </p>
+          </Panel>
         </div>
       </div>
     </>

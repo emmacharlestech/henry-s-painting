@@ -84,15 +84,15 @@ function HeaderInner({ accountsEnabled = false, pathname }: HeaderProps & { path
         </nav>
 
         <div className="flex items-center gap-1">
-          <Link href="/shop#search" className="hidden h-10 w-10 items-center justify-center text-ivory hover:text-gold sm:inline-flex" aria-label="Search artworks">
+          <Link href="/shop#search" className="hidden h-11 w-11 items-center justify-center text-ivory hover:text-gold sm:inline-flex" aria-label="Search artworks">
             <SearchIcon />
           </Link>
           {accountsEnabled && (
-            <Link href="/account" className="inline-flex h-10 w-10 items-center justify-center text-ivory hover:text-gold" aria-label="Your account">
+            <Link href="/account" className="inline-flex h-11 w-11 items-center justify-center text-ivory hover:text-gold" aria-label="Your account">
               <UserIcon />
             </Link>
           )}
-          <Link href="/cart" className="relative inline-flex h-10 w-10 items-center justify-center text-ivory hover:text-gold" aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}>
+          <Link href="/cart" className="relative inline-flex h-11 w-11 items-center justify-center text-ivory hover:text-gold" aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}>
             <BagIcon />
             {count > 0 && (
               <span className="absolute top-1 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-semibold text-navy tabular-nums">
@@ -102,7 +102,7 @@ function HeaderInner({ accountsEnabled = false, pathname }: HeaderProps & { path
           </Link>
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center text-ivory lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center text-ivory lg:hidden"
             aria-label="Open menu"
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -117,7 +117,7 @@ function HeaderInner({ accountsEnabled = false, pathname }: HeaderProps & { path
         <div id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" className="on-navy fixed inset-0 z-50 flex flex-col bg-navy text-ivory lg:hidden">
           <div className="flex h-16 items-center justify-between px-4 sm:px-6">
             <span className="font-serif text-[1.375rem] tracking-[0.06em] uppercase">{site.name}</span>
-            <button ref={closeRef} type="button" className="inline-flex h-10 w-10 items-center justify-center" aria-label="Close menu" onClick={() => setOpen(false)}>
+            <button ref={closeRef} type="button" className="inline-flex h-11 w-11 items-center justify-center" aria-label="Close menu" onClick={() => setOpen(false)}>
               <CloseIcon />
             </button>
           </div>

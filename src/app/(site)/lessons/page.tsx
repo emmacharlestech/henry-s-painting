@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { LessonForm } from "@/components/forms/simple-forms";
 import { Container, PageHeader } from "@/components/ui/primitives";
 import { getOpenLessons } from "@/lib/content";
@@ -41,6 +42,15 @@ export default async function LessonsPage() {
           </div>
         </aside>
         <div className="flex flex-col gap-6">
+          <div className="grid grid-cols-2 gap-4 sm:gap-6">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-card ring-1 ring-line">
+              <Image src="/media/lessons-workshop.jpg" alt="A workshop table laid out with palettes, paints, brushes and watercolour portraits" fill preload sizes="(min-width: 1280px) 390px, (min-width: 1024px) 32vw, 46vw" className="object-cover" />
+            </div>
+            <div className="relative aspect-[4/5] overflow-hidden rounded-card ring-1 ring-line sm:translate-y-8">
+              <Image src="/media/lessons-painted-hands.jpg" alt="A young artist with hands covered in gold and green paint" fill sizes="(min-width: 1280px) 390px, (min-width: 1024px) 32vw, 46vw" className="object-cover" />
+            </div>
+          </div>
+          <div className="h-2 sm:h-8" aria-hidden="true" />
           {programmes.length > 0 && (
             <section className="flex flex-col gap-4">
               <h2 className="text-3xl text-navy">Current programmes</h2>

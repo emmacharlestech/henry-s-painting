@@ -68,10 +68,10 @@ export function ImageManager({ artworkId, title, images }: { artworkId: string; 
       {images.length > 0 ? (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {images.map((img, i) => (
-            <li key={img.id} className="flex flex-col gap-3 border border-line bg-ivory p-3">
-              <div className="relative aspect-[4/5] bg-paper">
+            <li key={img.id} className="flex flex-col gap-3 rounded-card border border-line bg-ivory p-3">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-paper">
                 <Image src={publicStorageUrl(img.storage_path)} alt={img.alt_text} fill sizes="(min-width: 1280px) 20vw, 45vw" className="object-contain" />
-                {i === 0 && <span className="absolute top-2 left-2 bg-navy px-2 py-0.5 text-[11px] text-ivory">Main photo</span>}
+                {i === 0 && <span className="absolute top-2 left-2 rounded-sm bg-navy px-2 py-0.5 text-[11px] text-ivory">Main photo</span>}
               </div>
               <AltForm id={img.id} alt={img.alt_text} />
               <div className="flex flex-wrap items-center justify-between gap-2">

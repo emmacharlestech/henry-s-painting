@@ -58,7 +58,7 @@ async function List({ searchParams }: { searchParams: PageProps<"/admin/artworks
           return (
             <tr key={a.id}>
               <Td className="w-16">
-                <div className="relative h-14 w-12 bg-ivory ring-1 ring-line">
+                <div className="relative h-14 w-12 overflow-hidden rounded-md bg-ivory ring-1 ring-line">
                   {img && <Image src={publicStorageUrl(img.storage_path)} alt="" fill sizes="48px" className="object-cover" />}
                 </div>
               </Td>

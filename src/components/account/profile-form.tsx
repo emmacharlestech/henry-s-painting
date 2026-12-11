@@ -21,7 +21,7 @@ export function ProfileForm({ profile, email }: { profile: { full_name: string |
         <Input id={`${p}-email`} value={email} readOnly disabled aria-describedby={`${p}-email-hint`} />
       </Field>
       <label className="flex items-start gap-3 text-sm sm:col-span-2">
-        <input type="checkbox" name="marketing_opt_in" defaultChecked={profile.marketing_opt_in} className="mt-0.5 h-4 w-4 accent-navy" />
+        <input type="checkbox" name="marketing_opt_in" defaultChecked={profile.marketing_opt_in} className="mt-0.5 h-5 w-5 shrink-0 accent-navy" />
         <span>Email me about new work and studio news. You can turn this off any time.</span>
       </label>
       <div className="flex flex-col gap-3 sm:col-span-2">

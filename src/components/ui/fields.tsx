@@ -1,7 +1,7 @@
 import { cn } from "@/lib/format";
 
 const control =
-  "w-full rounded-frame border border-line bg-paper px-3.5 text-[15px] text-charcoal placeholder:text-stone/70 transition-colors focus:border-navy focus:outline-none focus-visible:outline-2 focus-visible:outline-gold-deep aria-[invalid=true]:border-danger";
+  "w-full rounded-frame border border-line bg-paper px-3.5 text-base text-charcoal sm:text-[15px] placeholder:text-stone/70 transition-colors focus:border-navy focus:outline-none focus-visible:outline-2 focus-visible:outline-gold-deep aria-[invalid=true]:border-danger";
 
 export function Field({
   id,

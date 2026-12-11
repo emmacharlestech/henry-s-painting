@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { Analytics } from "@vercel/analytics/next";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { backendEnabled } from "@/lib/env";
@@ -16,6 +18,10 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <SiteFooter />
+      {/* Page views for the admin "top artworks" view. Public site only, so admin visits are not counted. */}
+      <Suspense fallback={null}>
+        <Analytics />
+      </Suspense>
     </>
   );
 }

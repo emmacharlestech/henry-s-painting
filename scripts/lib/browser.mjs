@@ -12,7 +12,8 @@ export async function launch(base, port = 9334) {
   const proc = spawn(chromePath, ["--headless=new", "--disable-gpu", "--no-first-run", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--window-size=1366,1000", "about:blank"], { stdio: "ignore" });
   let ws, seq = 0;
   const pending = new Map(), listeners = [];
-  for (let i = 0; i < 50 && !ws; i++) {
+  // Up to 30 s: cold Chrome starts can be slow on busy Windows machines.
+  for (let i = 0; i < 150 && !ws; i++) {
     try {
       const page = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page");
       if (page) {

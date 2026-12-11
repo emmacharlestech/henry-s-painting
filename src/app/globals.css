@@ -20,10 +20,13 @@
   --color-warning: #9a6a12;
   --color-danger: #a23b2e;
 
-  --font-serif: var(--font-playfair), Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-inter), "Segoe UI", system-ui, sans-serif;
+  /* -ext faces first: they only cover latin-ext (incl. ₦), see src/app/fonts.ts */
+  --font-serif: var(--font-playfair-ext), var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter-ext), var(--font-inter), "Segoe UI", system-ui, sans-serif;
 
   --radius-frame: 2px;
+  /* Image cards: outer mat; the picture inside uses rounded-md so corners nest. */
+  --radius-card: 0.75rem;
 
   --text-display: 4rem;
   --text-display--line-height: 4.5rem;

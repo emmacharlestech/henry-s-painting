@@ -265,7 +265,7 @@ export function CommissionForm({ online }: { online: boolean }) {
                 <ul className="flex flex-wrap gap-3">
                   {refs.map((r, i) => (
                     <li key={r.url} className="relative h-20 w-20">
-                      <Image src={r.url} alt={`Reference ${i + 1}`} fill unoptimized className="object-cover ring-1 ring-line" />
+                      <Image src={r.url} alt={`Reference ${i + 1}`} fill unoptimized className="rounded-md object-cover ring-1 ring-line" />
                       <button
                         type="button"
                         aria-label={`Remove reference ${i + 1}`}

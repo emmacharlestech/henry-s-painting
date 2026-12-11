@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArtworkFrame, ArtworkGrid } from "@/components/artwork/artwork-card";
 import { buttonClass } from "@/components/ui/button";
@@ -9,6 +11,8 @@ import { NewsletterForm } from "@/components/forms/newsletter-form";
 import { HeroBackdrop } from "@/components/home/hero-backdrop";
 import { backendEnabled } from "@/lib/env";
 import { site, whatsappLink } from "@/lib/site";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
   const [featured, categories, services, counts, content] = await Promise.all([getFeaturedArtworks(8), getCategories(), getServices(), getCategoryCounts(), getSiteContent()]);
@@ -44,7 +48,7 @@ export default async function HomePage() {
         <HeroBackdrop />
         <Container className="relative grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-24">
           <div className="flex flex-col gap-7">
-            <Eyebrow className="text-gold">Studio &amp; Gallery · Awka, Anambra</Eyebrow>
+            <Eyebrow light>Studio &amp; Gallery · Awka, Anambra</Eyebrow>
             <h1 className="text-[2.5rem] leading-[3rem] sm:text-[3.25rem] sm:leading-[3.75rem] lg:text-display text-ivory">
               Every great design begins with a&nbsp;<em className="text-gold">story</em>.
             </h1>
@@ -61,11 +65,11 @@ export default async function HomePage() {
             </div>
             <ul className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-[13px] text-ivory/70">
               <li>Delivery across Nigeria</li>
-              <li aria-hidden="true" className="text-line">
+              <li aria-hidden="true" className="hidden text-line sm:list-item">
                 |
               </li>
               <li>Commissions from your photos</li>
-              <li aria-hidden="true" className="text-line">
+              <li aria-hidden="true" className="hidden text-line sm:list-item">
                 |
               </li>
               <li>Art lessons at the studio</li>
@@ -155,9 +159,18 @@ export default async function HomePage() {
 
       {/* 4. Studio introduction */}
       <section className="py-20 sm:py-24">
-        <Container className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <SectionHeading eyebrow="The studio" title="Made by hand in Awka" />
+        <Container className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-card shadow-[0_24px_50px_-28px_rgba(17,29,45,0.55)] ring-1 ring-line lg:aspect-square">
+            <Image
+              src="/media/gallery-interior.jpg"
+              alt="Framed paintings hung on dark walls in a softly lit gallery"
+              fill
+              sizes="(min-width: 1280px) 560px, (min-width: 1024px) 45vw, 100vw"
+              className="object-cover object-[50%_40%]"
+            />
+          </div>
           <div className="flex flex-col gap-6 text-lg leading-8 text-stone">
+            <SectionHeading eyebrow="The studio" title="Made by hand in Awka" />
             <p>
               Henry&apos;s Art is a working studio and gallery at De Patricks Plaza on Ziks Avenue. Paintings, pencil
               portraits and sculptures are made here, from first sketch to final finish, and the studio also offers
@@ -196,9 +209,22 @@ export default async function HomePage() {
 
       {/* 6. Commission band */}
       <section className="bg-gold py-20 text-navy sm:py-24 [&_p]:text-navy/85">
-        <Container className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-20">
-          <div className="flex flex-col gap-6">
+        <Container className="grid gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:gap-16">
+          <div className="flex flex-col gap-8">
             <SectionHeading eyebrow="Commissions" title="Have a story to tell?" intro="A portrait of someone you love, a sculpture for your home or office, a painting for a special day. Tell Henry what you have in mind." />
+            <ol className="grid gap-4 sm:grid-cols-3">
+              {[
+                ["Share your idea", "Describe what you want and send reference photos."],
+                ["Receive a quote", "Henry confirms size, medium, price and timing."],
+                ["Watch it come to life", "Your piece is made by hand and delivered to you."],
+              ].map(([title, body], i) => (
+                <li key={title} className="on-navy flex flex-col gap-2 rounded-card bg-navy p-5 text-ivory">
+                  <span className="font-serif text-3xl text-gold tabular-nums">{i + 1}</span>
+                  <span className="font-serif text-lg leading-6">{title}</span>
+                  <span className="text-sm leading-6 text-ivory/70">{body}</span>
+                </li>
+              ))}
+            </ol>
             <div className="flex flex-wrap gap-3">
               <Link href="/commission" className={buttonClass("primary")}>
                 Start a commission
@@ -208,30 +234,35 @@ export default async function HomePage() {
               </a>
             </div>
           </div>
-          <ol className="grid gap-4 sm:grid-cols-3">
-            {[
-              ["Share your idea", "Describe what you want and send reference photos."],
-              ["Receive a quote", "Henry confirms size, medium, price and timing."],
-              ["Watch it come to life", "Your piece is made by hand and delivered to you."],
-            ].map(([title, body], i) => (
-              <li key={title} className="on-navy flex flex-col gap-3 bg-navy p-6 text-ivory">
-                <span className="font-serif text-3xl text-gold tabular-nums">{i + 1}</span>
-                <span className="font-serif text-lg">{title}</span>
-                <span className="text-sm leading-6 text-ivory/70">{body}</span>
-              </li>
-            ))}
-          </ol>
+          <div className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-card shadow-[0_30px_60px_-30px_rgba(17,29,45,0.6)] ring-1 ring-navy/15">
+            <Image
+              src="/media/commission-room.jpg"
+              alt="A large colourful painting hung above a wooden desk in a warmly lit room"
+              fill
+              sizes="(min-width: 1024px) 448px, 90vw"
+              className="object-cover"
+            />
+          </div>
         </Container>
       </section>
 
       {/* 7. Art lessons */}
       <section className="bg-sand py-20 sm:py-24">
-        <Container className="grid gap-10 border-l-4 border-gold bg-paper p-8 shadow-[0_16px_40px_-28px_rgba(17,29,45,0.5)] sm:p-12 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:gap-16">
-          <SectionHeading eyebrow="Learning of Art" title="Learn to draw, paint and sculpt" intro="Art lessons at the studio with a working artist. Register your interest and the studio will contact you with the next class details." />
-          <div className="flex lg:justify-end">
-            <Link href="/lessons" className={buttonClass("primary")}>
+        <Container className="grid gap-10 border-l-4 border-gold bg-paper p-8 shadow-[0_16px_40px_-28px_rgba(17,29,45,0.5)] sm:p-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-16">
+          <div className="flex flex-col gap-8">
+            <SectionHeading eyebrow="Learning of Art" title="Learn to draw, paint and sculpt" intro="Art lessons at the studio with a working artist. Register your interest and the studio will contact you with the next class details." />
+            <Link href="/lessons" className={buttonClass("primary", "md", "self-start")}>
               Register for lessons
             </Link>
+          </div>
+          <div className="relative aspect-[4/3] overflow-hidden rounded-card ring-1 ring-line">
+            <Image
+              src="/media/studio-brushes.jpg"
+              alt="Paint brushes in jars beside a palette and tubes of paint"
+              fill
+              sizes="(min-width: 1280px) 460px, (min-width: 1024px) 38vw, 90vw"
+              className="object-cover"
+            />
           </div>
         </Container>
       </section>
