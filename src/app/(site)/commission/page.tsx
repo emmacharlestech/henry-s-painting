@@ -3,6 +3,8 @@ import Image from "next/image";
 import { Suspense } from "react";
 import { CommissionForm } from "@/components/forms/commission-form";
 import { Container, PageHeader } from "@/components/ui/primitives";
+import { SectionPosts } from "@/components/site/section-posts";
+import { getPageContent } from "@/lib/content";
 import { backendEnabled } from "@/lib/env";
 
 export const metadata: Metadata = {
@@ -11,13 +13,17 @@ export const metadata: Metadata = {
   alternates: { canonical: "/commission" },
 };
 
-export default function CommissionPage() {
+export default async function CommissionPage() {
+  const page = await getPageContent();
+  const photo = page.photo("commission.aside");
+  const intro = page.text("commission.intro").paragraphs.join(" ");
+  const posts = page.posts("commission");
   return (
     <>
       <PageHeader
         eyebrow="Commissions"
         title="Commission a piece"
-        intro="Tell Henry the story you want told. Share your idea, reference photos, size and budget, and the studio will reply with questions or a quote. There's no cost to ask."
+        intro={intro || undefined}
         crumbs={[{ label: "Commission" }]}
       />
       <Container className="grid gap-12 py-12 sm:py-16 lg:grid-cols-[1fr_18rem] lg:gap-16">
@@ -25,9 +31,11 @@ export default function CommissionPage() {
           <CommissionForm online={backendEnabled} />
         </Suspense>
         <aside className="flex flex-col gap-6 text-sm leading-6 text-stone">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-card ring-1 ring-line max-lg:mx-auto max-lg:w-full max-lg:max-w-sm">
-            <Image src="/media/commission-portrait.jpg" alt="An artist painting a watercolour portrait at a work table" fill sizes="(min-width: 1024px) 288px, 384px" className="object-cover" />
-          </div>
+          {photo && (
+            <div className="relative aspect-[4/5] overflow-hidden rounded-card ring-1 ring-line max-lg:mx-auto max-lg:w-full max-lg:max-w-sm">
+              <Image src={photo.src} alt={photo.alt} fill quality={85} sizes="(min-width: 1024px) 288px, 384px" className="object-cover" />
+            </div>
+          )}
           <div className="flex flex-col gap-2 border-t border-navy pt-5">
             <h2 className="font-serif text-lg text-navy">What happens next</h2>
             <ol className="flex list-decimal flex-col gap-2 pl-5">
@@ -37,6 +45,7 @@ export default function CommissionPage() {
               <li>Your finished piece is delivered anywhere in Nigeria.</li>
             </ol>
           </div>
+          {posts.length > 0 && <SectionPosts posts={posts} layout="stack" headingLevel="h2" />}
           <div className="flex flex-col gap-2 border-t border-navy pt-5">
             <h2 className="font-serif text-lg text-navy">Tips for portraits</h2>
             <p>Send clear, well-lit photos where the face fills most of the picture. Several angles help.</p>

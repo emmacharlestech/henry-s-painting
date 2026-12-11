@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default async function CheckoutPage() {
   const options = await getCheckoutOptions();
-  const payments = backendEnabled && paymentsEnabled();
+  const payments = backendEnabled && (await paymentsEnabled());
   return (
     <>
       <PageHeader

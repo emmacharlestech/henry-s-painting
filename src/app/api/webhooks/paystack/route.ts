@@ -11,10 +11,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * Responds 200 quickly for valid events; Paystack retries non-2xx responses.
  */
 export async function POST(request: NextRequest) {
-  if (!paymentsEnabled()) return NextResponse.json({ error: "payments not configured" }, { status: 503 });
+  if (!(await paymentsEnabled())) return NextResponse.json({ error: "payments not configured" }, { status: 503 });
 
   const raw = await request.text();
-  if (!isValidWebhookSignature(raw, request.headers.get("x-paystack-signature"))) {
+  if (!(await isValidWebhookSignature(raw, request.headers.get("x-paystack-signature")))) {
     return NextResponse.json({ error: "invalid signature" }, { status: 401 });
   }
 

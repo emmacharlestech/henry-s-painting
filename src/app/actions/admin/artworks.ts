@@ -3,8 +3,7 @@
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import type { AdminState } from "@/components/admin/forms";
-import { audit, nairaToKobo, requireAdmin, slugify } from "@/lib/admin";
-import { ARTWORK_BUCKET } from "@/lib/env";
+import { SAMPLE_PREFIX, audit, removeArtworkFiles, nairaToKobo, requireAdmin, slugify } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -102,10 +101,42 @@ export async function deleteArtwork(_: AdminState, form: FormData): Promise<Admi
   const { data: images } = await db.from("artwork_images").select("storage_path").eq("artwork_id", id);
   const { data: art, error } = await db.from("artworks").delete().eq("id", id).select("title").single();
   if (error) return { ok: false, message: error.message };
-  if (images?.length) await db.storage.from(ARTWORK_BUCKET).remove(images.map((i) => i.storage_path));
+  if (images?.length) await removeArtworkFiles(images.map((i) => i.storage_path));
   await audit(admin, "delete", "artwork", id, { title: art?.title });
   updateTag("catalog");
   redirect("/admin/artworks?deleted=1");
+}
+
+/**
+ * Delete every sample artwork and its photos in one go, once Henry's own work is in.
+ * Samples that somehow ended up in an order are unpublished instead of deleted.
+ */
+export async function removeSampleArtworks(): Promise<AdminState> {
+  const admin = await requireAdmin();
+  const db = await createClient();
+  const { data: samples, error } = await db.from("artworks").select("id, artwork_images(storage_path)").like("slug", `${SAMPLE_PREFIX}%`);
+  if (error) return { ok: false, message: error.message };
+  if (!samples?.length) return { ok: true, message: "There are no sample artworks left." };
+
+  const ids = samples.map((s) => s.id);
+  const { data: ordered } = await db.from("order_items").select("artwork_id").in("artwork_id", ids);
+  const keep = new Set((ordered ?? []).map((o) => o.artwork_id));
+  const doomed = samples.filter((s) => !keep.has(s.id));
+
+  if (doomed.length) {
+    const { error: delError } = await db.from("artworks").delete().in("id", doomed.map((s) => s.id));
+    if (delError) return { ok: false, message: delError.message };
+    const paths = doomed.flatMap((s) => s.artwork_images.map((i) => i.storage_path));
+    await removeArtworkFiles(paths);
+  }
+  if (keep.size) await db.from("artworks").update({ is_published: false, is_featured: false }).in("id", [...keep]);
+
+  await audit(admin, "delete_samples", "artwork", null, { deleted: doomed.length, unpublished: keep.size });
+  updateTag("catalog");
+  return {
+    ok: true,
+    message: `Removed ${doomed.length} sample ${doomed.length === 1 ? "artwork" : "artworks"}.${keep.size ? ` ${keep.size} in past orders were hidden instead.` : ""}`,
+  };
 }
 
 /* ------------------------------- Images ------------------------------- */
@@ -166,7 +197,7 @@ export async function deleteImage(_: AdminState, form: FormData): Promise<AdminS
   const db = await createClient();
   const { data: img, error } = await db.from("artwork_images").delete().eq("id", id).select("storage_path, artwork_id").single();
   if (error || !img) return { ok: false, message: error?.message ?? "Image not found." };
-  await db.storage.from(ARTWORK_BUCKET).remove([img.storage_path]);
+  await removeArtworkFiles([img.storage_path]);
   await audit(admin, "delete_image", "artwork", img.artwork_id, { path: img.storage_path });
   updateTag("catalog");
   return { ok: true, message: "Photo removed." };

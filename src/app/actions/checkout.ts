@@ -26,7 +26,7 @@ const DB_ERRORS: Record<string, string> = {
  * Nothing here marks an order paid: only settlePayment() does, after verifying with Paystack.
  */
 export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> {
-  if (!backendEnabled || !paymentsEnabled()) return { ok: false, message: "Online payment isn't available yet. Please order on WhatsApp." };
+  if (!backendEnabled || !(await paymentsEnabled())) return { ok: false, message: "Online payment isn't available yet. Please order on WhatsApp." };
   if (input.website) return { ok: false, message: "Please try again." };
   const errors = validateCheckout(input);
   if (Object.keys(errors).length) return { ok: false, errors };

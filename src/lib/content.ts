@@ -1,6 +1,21 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { backendEnabled } from "./env";
+import { backendEnabled, publicStorageUrl } from "./env";
+import {
+  CONTENT_KEYS,
+  PHOTO_SLOTS,
+  TEXT_SLOTS,
+  paragraphs,
+  type PhotoOverride,
+  type PhotoSlotKey,
+  type Post,
+  type PostSection,
+  type SectionText,
+  type SitePhoto,
+  type TextOverride,
+  type TextSlot,
+  type TextSlotKey,
+} from "./site-sections";
 import { createPublicClient } from "./supabase/public";
 
 /** Defaults used until admins write their own (and in preview mode). Facts only from the flyer. */
@@ -69,4 +84,74 @@ export async function getOpenLessons(): Promise<Lesson[]> {
   if (!backendEnabled) return [];
   const { data } = await createPublicClient().from("lessons").select("slug, name, audience, description, schedule, fee_kobo").eq("is_open", true).order("sort_order");
   return (data ?? []).map((l) => ({ slug: l.slug, name: l.name, audience: l.audience, description: l.description, schedule: l.schedule, feeKobo: l.fee_kobo != null ? Number(l.fee_kobo) : null }));
+}
+
+/* ---------------- Editable photos, section texts and write-ups ---------------- */
+
+export interface PageContent {
+  photo: (slot: PhotoSlotKey) => SitePhoto;
+  text: (slot: TextSlotKey) => SectionText;
+  posts: (section: PostSection) => PublicPost[];
+}
+
+export interface PublicPost {
+  id: string;
+  title: string;
+  paragraphs: string[];
+  image?: { src: string; alt: string; width: number; height: number };
+  link?: { label: string; href: string };
+}
+
+interface PageContentData {
+  photos: Partial<Record<PhotoSlotKey, PhotoOverride>>;
+  texts: Partial<Record<TextSlotKey, TextOverride>>;
+  posts: Post[];
+}
+
+async function loadPageContent(): Promise<PageContentData> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("catalog");
+  if (!backendEnabled) return { photos: {}, texts: {}, posts: [] };
+  const { data } = await createPublicClient().from("site_content").select("key, value").in("key", Object.values(CONTENT_KEYS));
+  const get = (k: string) => data?.find((r) => r.key === k)?.value;
+  const obj = (v: unknown) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+  const posts = get(CONTENT_KEYS.posts);
+  return {
+    photos: obj(get(CONTENT_KEYS.photos)) as PageContentData["photos"],
+    texts: obj(get(CONTENT_KEYS.texts)) as PageContentData["texts"],
+    posts: Array.isArray(posts) ? (posts as Post[]).filter((p) => p?.published && p.title) : [],
+  };
+}
+
+/** Site photos, section texts and write-ups with the admin's changes applied over the defaults. */
+export async function getPageContent(): Promise<PageContent> {
+  const data = await loadPageContent();
+  return {
+    photo(slot) {
+      const base = PHOTO_SLOTS[slot];
+      const o = data.photos[slot];
+      if (o?.hidden) return null;
+      return { src: o?.path ? publicStorageUrl(o.path) : base.src, alt: o?.alt?.trim() || base.alt };
+    },
+    text(slot) {
+      const base: TextSlot = TEXT_SLOTS[slot];
+      const o = data.texts[slot];
+      return {
+        title: o?.title?.trim() || base.title || "",
+        paragraphs: o?.hidden ? [] : paragraphs(o?.body?.trim() || base.body),
+      };
+    },
+    posts(section) {
+      return data.posts
+        .filter((p) => p.section === section)
+        .map((p) => ({
+          id: p.id,
+          title: p.title,
+          paragraphs: paragraphs(p.body ?? ""),
+          image: p.image?.path ? { src: publicStorageUrl(p.image.path), alt: p.image.alt, width: p.image.width || 1200, height: p.image.height || 900 } : undefined,
+          link: p.link?.href ? p.link : undefined,
+        }));
+    },
+  };
 }

@@ -6,7 +6,7 @@ import { Suspense, useState } from "react";
 import { cn } from "@/lib/format";
 
 const groups: { title: string; items: { href: string; label: string; owner?: boolean }[] }[] = [
-  { title: "", items: [{ href: "/admin", label: "Overview" }] },
+  { title: "", items: [{ href: "/admin", label: "Overview" }, { href: "/admin/account", label: "My account" }] },
   {
     title: "Sales",
     items: [
@@ -32,8 +32,11 @@ const groups: { title: string; items: { href: string; label: string; owner?: boo
   {
     title: "Website",
     items: [
-      { href: "/admin/content", label: "Content" },
+      { href: "/admin/content", label: "Page text" },
+      { href: "/admin/write-ups", label: "Write-ups" },
+      { href: "/admin/photos", label: "Site photos" },
       { href: "/admin/settings", label: "Settings & delivery" },
+      { href: "/admin/payments", label: "Payments", owner: true },
       { href: "/admin/team", label: "Team", owner: true },
     ],
   },

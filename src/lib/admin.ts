@@ -1,6 +1,7 @@
 import "server-only";
 import { notFound, redirect } from "next/navigation";
 import { getSessionUser, type SessionUser } from "./auth";
+import { ARTWORK_BUCKET } from "./env";
 import { createAdminClient } from "./supabase/admin";
 import { createClient } from "./supabase/server";
 
@@ -37,6 +38,21 @@ export async function audit(actor: AdminUser, action: string, entity: string, en
     .insert({ actor_id: actor.id, action, entity, entity_id: entityId, details: details ?? null });
   if (error) console.error("audit log failed", error.message);
 }
+
+/**
+ * Deletes files from the public artworks bucket. Uses the service role because Storage only deletes
+ * objects the caller can also SELECT, and the bucket has no select policy (files are served via public URLs).
+ * Call it only after requireAdmin(), with paths read from the database or validated by the caller.
+ */
+export async function removeArtworkFiles(paths: string[]) {
+  const clean = paths.filter((p) => p && !p.includes(".."));
+  if (!clean.length) return;
+  const { error } = await createAdminClient().storage.from(ARTWORK_BUCKET).remove(clean);
+  if (error) console.error("storage remove failed", error.message);
+}
+
+/** Slug prefix used by scripts/placeholders.mjs for the temporary sample artworks. */
+export const SAMPLE_PREFIX = "placeholder-";
 
 /** Admin-facing slug helper: "Portrait in Red" → "portrait-in-red". */
 export function slugify(s: string) {

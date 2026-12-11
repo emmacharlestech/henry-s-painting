@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { StatusBadge } from "@/components/account/status";
 import { AdminHeader, Loading, Panel, Stat, Table, Td, dateTime } from "@/components/admin/ui";
-import { requireAdmin } from "@/lib/admin";
+import { SAMPLE_PREFIX, requireAdmin } from "@/lib/admin";
 import { formatNaira } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,7 +16,7 @@ async function Overview() {
   const count = (table: string, col: string, val: string | boolean) =>
     db.from(table).select("id", { count: "exact", head: true }).eq(col, val).then((r) => r.count ?? 0);
 
-  const [paid, recent, toFulfil, attention, newCommissions, newEnquiries, newRegistrations, items, published, drafts] = await Promise.all([
+  const [paid, recent, toFulfil, attention, newCommissions, newEnquiries, newRegistrations, items, published, drafts, samples] = await Promise.all([
     db.from("orders").select("total_kobo, paid_at").in("status", PAID).not("paid_at", "is", null),
     db.from("orders").select("order_number, full_name, total_kobo, status, created_at, needs_attention").order("created_at", { ascending: false }).limit(6),
     db.from("orders").select("id", { count: "exact", head: true }).in("status", ["paid", "processing", "ready"]).then((r) => r.count ?? 0),
@@ -27,6 +27,7 @@ async function Overview() {
     db.from("order_items").select("title, quantity, unit_price_kobo, orders!inner(status)").in("orders.status", PAID),
     count("artworks", "is_published", true),
     count("artworks", "is_published", false),
+    db.from("artworks").select("id", { count: "exact", head: true }).like("slug", `${SAMPLE_PREFIX}%`).then((r) => r.count ?? 0),
   ]);
 
   // Sales by month (Lagos time), last 6 months
@@ -69,6 +70,7 @@ async function Overview() {
         <Stat label="New lesson registrations" value={newRegistrations} href="/admin/lessons" />
         <Stat label="Published artworks" value={published} hint={`${drafts} in draft`} href="/admin/artworks" />
         <Stat label="All-time sales" value={formatNaira(allTime)} />
+        {samples > 0 && <Stat label="Sample artworks to replace" value={samples} hint="Remove once Henry’s work is added" href="/admin/artworks?status=sample" tone="attention" />}
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
@@ -124,10 +126,10 @@ async function Overview() {
           <Panel title="Visitors">
             <p className="text-sm leading-6 text-stone">
               Page views, the most-viewed artworks and where visitors come from are in{" "}
-              <a href="https://vercel.com/dashboard" target="_blank" rel="noopener noreferrer" className="text-gold-deep underline underline-offset-4">
-                Vercel
+              <a href="https://vercel.com/mejortech/henry-s-paintings/analytics" target="_blank" rel="noopener noreferrer" className="text-gold-deep underline underline-offset-4">
+                Vercel Analytics
               </a>{" "}
-              → project <span className="font-medium text-charcoal">henrys-art</span> → Analytics. Admin pages are not counted.
+              (project <span className="font-medium text-charcoal">henry-s-paintings</span>). Admin pages are not counted.
             </p>
           </Panel>
         </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { saveService } from "@/app/actions/admin/catalog";
+import { deleteService, saveService } from "@/app/actions/admin/catalog";
 import { addTeamMember, deleteZone, removeTeamMember, saveSettings, saveTestimonials, saveTextContent, saveZone } from "@/app/actions/admin/settings";
 import { NIGERIAN_STATES } from "@/components/cart/checkout-form";
 import { buttonClass } from "@/components/ui/button";
@@ -146,11 +146,12 @@ export function TestimonialsEditor({ initial }: { initial: T[] }) {
   );
 }
 
-export function ServiceForm({ s }: { s: { id: string; name: string; summary: string; details: string[]; cta_label: string; cta_href: string; is_published: boolean } }) {
+export function ServiceForm({ s }: { s: { id?: string; name: string; summary: string; details: string[]; cta_label: string; cta_href: string; is_published: boolean } }) {
   const [state, action] = useActionState(saveService, null);
   return (
-    <form action={action} className="grid gap-3 border border-line bg-paper p-5 md:grid-cols-2">
-      <input type="hidden" name="id" value={s.id} />
+    <div className="flex flex-col gap-3 border border-line bg-paper p-5">
+    <form action={action} className="grid gap-3 md:grid-cols-2">
+      {s.id && <input type="hidden" name="id" value={s.id} />}
       <label className={label}>
         Name
         <Input name="name" defaultValue={s.name} />
@@ -175,10 +176,12 @@ export function ServiceForm({ s }: { s: { id: string; name: string; summary: str
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="is_published" defaultChecked={s.is_published} className="h-4 w-4 accent-navy" /> Shown on the site
         </label>
-        <SubmitButton size="sm">Save</SubmitButton>
+        <SubmitButton size="sm">{s.id ? "Save" : "Add service"}</SubmitButton>
         <StateMessage state={state} />
       </div>
     </form>
+    {s.id && <ConfirmAction action={deleteService} fields={{ id: s.id }} label="Delete this service" question={`Delete “${s.name}” from the site? To keep it but hide it, untick “Shown on the site” instead.`} confirmLabel="Delete service" />}
+    </div>
   );
 }
 

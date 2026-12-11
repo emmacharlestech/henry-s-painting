@@ -1,5 +1,6 @@
 import "server-only";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { getPaystackSecret, paymentsConfigured } from "./payment-settings";
 
 /**
  * Paystack server helpers. The secret key is only ever read here, on the server.
@@ -7,13 +8,14 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
  */
 const API = "https://api.paystack.co";
 
-function secretKey() {
-  const key = process.env.PAYSTACK_SECRET_KEY;
-  if (!key) throw new Error("PAYSTACK_SECRET_KEY is not configured");
+/** The key saved in Admin → Payments, or PAYSTACK_SECRET_KEY from the environment. */
+async function secretKey() {
+  const key = await getPaystackSecret();
+  if (!key) throw new Error("Paystack is not connected (Admin → Payments)");
   return key;
 }
 
-export const paymentsEnabled = () => Boolean(process.env.PAYSTACK_SECRET_KEY);
+export const paymentsEnabled = paymentsConfigured;
 
 /** Unique, unguessable transaction reference tied to the order number. */
 export function newReference(orderNumber: string) {
@@ -23,7 +25,7 @@ export function newReference(orderNumber: string) {
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API}${path}`, {
     ...init,
-    headers: { Authorization: `Bearer ${secretKey()}`, "Content-Type": "application/json", ...init?.headers },
+    headers: { Authorization: `Bearer ${await secretKey()}`, "Content-Type": "application/json", ...init?.headers },
     cache: "no-store",
     signal: AbortSignal.timeout(15000),
   });
@@ -71,9 +73,11 @@ export async function verifyTransaction(reference: string) {
 }
 
 /** Paystack signs webhook bodies with HMAC-SHA512 of the raw body using the secret key. */
-export function isValidWebhookSignature(rawBody: string, signature: string | null) {
+export async function isValidWebhookSignature(rawBody: string, signature: string | null) {
   if (!signature) return false;
-  const expected = createHmac("sha512", secretKey()).update(rawBody).digest("hex");
+  const key = await getPaystackSecret();
+  if (!key) return false;
+  const expected = createHmac("sha512", key).update(rawBody).digest("hex");
   const a = Buffer.from(expected, "utf8");
   const b = Buffer.from(signature, "utf8");
   return a.length === b.length && timingSafeEqual(a, b);

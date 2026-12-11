@@ -16,7 +16,10 @@ async function Sidebar() {
       <p className="mt-auto hidden px-7 pb-6 text-[12px] text-ivory/50 lg:block">
         Signed in as {admin.name}
         <br />
-        {admin.role === "owner" ? "Owner" : "Admin"}
+        {admin.role === "owner" ? "Owner" : "Admin"} ·{" "}
+        <Link href="/admin/account" className="underline underline-offset-2 hover:text-ivory">
+          Change email or password
+        </Link>
       </p>
     </>
   );

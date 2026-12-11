@@ -6,7 +6,9 @@ import { buttonClass } from "@/components/ui/button";
 import { ArrowRightIcon, TikTokIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { Container, EmptyState, Eyebrow, SectionHeading } from "@/components/ui/primitives";
 import { getCategories, getCategoryCounts, getFeaturedArtworks, getServices } from "@/lib/catalog";
-import { getSiteContent } from "@/lib/content";
+import { getPageContent, getSiteContent } from "@/lib/content";
+import { SectionPosts } from "@/components/site/section-posts";
+import { cn } from "@/lib/format";
 import { NewsletterForm } from "@/components/forms/newsletter-form";
 import { HeroBackdrop } from "@/components/home/hero-backdrop";
 import { backendEnabled } from "@/lib/env";
@@ -15,7 +17,14 @@ import { site, whatsappLink } from "@/lib/site";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
-  const [featured, categories, services, counts, content] = await Promise.all([getFeaturedArtworks(8), getCategories(), getServices(), getCategoryCounts(), getSiteContent()]);
+  const [featured, categories, services, counts, content, page] = await Promise.all([getFeaturedArtworks(8), getCategories(), getServices(), getCategoryCounts(), getSiteContent(), getPageContent()]);
+  const studioPhoto = page.photo("home.studio");
+  const studio = page.text("home.studio");
+  const commissionPhoto = page.photo("home.commission");
+  const commission = page.text("home.commission");
+  const lessonsPhoto = page.photo("home.lessons");
+  const lessons = page.text("home.lessons");
+  const posts = page.posts("home");
   const { testimonials } = content;
   const wall = featured.slice(0, 4);
   // Keep the featured grid in full rows of four once there are enough works.
@@ -159,30 +168,33 @@ export default async function HomePage() {
 
       {/* 4. Studio introduction */}
       <section className="py-20 sm:py-24">
-        <Container className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-card shadow-[0_24px_50px_-28px_rgba(17,29,45,0.55)] ring-1 ring-line lg:aspect-square">
-            <Image
-              src="/media/commission-portrait.jpg"
-              alt="An artist painting a watercolour portrait at a work table"
-              fill
-              sizes="(min-width: 1280px) 560px, (min-width: 1024px) 45vw, 100vw"
-              className="object-cover"
-            />
-          </div>
-          <div className="flex flex-col gap-6 text-lg leading-8 text-stone">
-            <SectionHeading eyebrow="The studio" title="Made by hand in Awka" />
-            <p>
-              Henry&apos;s Art is a working studio and gallery at De Patricks Plaza on Ziks Avenue. Paintings, pencil
-              portraits and sculptures are made here, from first sketch to final finish, and the studio also offers
-              printing and art lessons.
-            </p>
-            <p>Every commission starts the same way: with the story you want the work to tell.</p>
+        <Container className={cn("grid items-center gap-10", studioPhoto && "lg:grid-cols-2 lg:gap-20")}>
+          {studioPhoto && (
+            <div className="relative aspect-[4/3] overflow-hidden rounded-card shadow-[0_24px_50px_-28px_rgba(17,29,45,0.55)] ring-1 ring-line lg:aspect-square">
+              <Image src={studioPhoto.src} alt={studioPhoto.alt} fill quality={85} sizes="(min-width: 1280px) 560px, (min-width: 1024px) 45vw, 100vw" className="object-cover" />
+            </div>
+          )}
+          <div className={cn("flex flex-col gap-6 text-lg leading-8 text-stone", !studioPhoto && "max-w-[62ch]")}>
+            <SectionHeading eyebrow="The studio" title={studio.title} />
+            {studio.paragraphs.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
             <Link href="/about" className={buttonClass("text", "md", "self-start text-base")}>
               About Henry <ArrowRightIcon size={16} />
             </Link>
           </div>
         </Container>
       </section>
+
+      {/* 4b. Write-ups added in the dashboard */}
+      {posts.length > 0 && (
+        <section className="border-t border-line py-20 sm:py-24">
+          <Container className="flex flex-col gap-12">
+            <SectionHeading eyebrow="From the studio" title="News and stories" />
+            <SectionPosts posts={posts} />
+          </Container>
+        </section>
+      )}
 
       {/* 5. Services */}
       <section className="on-navy bg-navy py-20 text-ivory sm:py-24">
@@ -209,9 +221,9 @@ export default async function HomePage() {
 
       {/* 6. Commission band */}
       <section className="bg-gold py-20 text-navy sm:py-24 [&_p]:text-navy/85">
-        <Container className="grid gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:gap-16">
+        <Container className={cn("grid gap-12", commissionPhoto && "lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:gap-16")}>
           <div className="flex flex-col gap-8">
-            <SectionHeading eyebrow="Commissions" title="Have a story to tell?" intro="A portrait of someone you love, a sculpture for your home or office, a painting for a special day. Tell Henry what you have in mind." />
+            <SectionHeading eyebrow="Commissions" title={commission.title} intro={commission.paragraphs.join(" ") || undefined} />
             <ol className="grid gap-4 sm:grid-cols-3">
               {[
                 ["Share your idea", "Describe what you want and send reference photos."],
@@ -234,36 +246,28 @@ export default async function HomePage() {
               </a>
             </div>
           </div>
-          <div className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-card shadow-[0_30px_60px_-30px_rgba(17,29,45,0.6)] ring-1 ring-navy/15">
-            <Image
-              src="/media/commission-room.jpg"
-              alt="A large colourful painting hung above a wooden desk in a warmly lit room"
-              fill
-              sizes="(min-width: 1024px) 448px, 90vw"
-              className="object-cover"
-            />
-          </div>
+          {commissionPhoto && (
+            <div className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden rounded-card shadow-[0_30px_60px_-30px_rgba(17,29,45,0.6)] ring-1 ring-navy/15">
+              <Image src={commissionPhoto.src} alt={commissionPhoto.alt} fill quality={85} sizes="(min-width: 1024px) 448px, 90vw" className="object-cover" />
+            </div>
+          )}
         </Container>
       </section>
 
       {/* 7. Art lessons */}
       <section className="bg-sand py-20 sm:py-24">
-        <Container className="grid gap-10 border-l-4 border-gold bg-paper p-8 shadow-[0_16px_40px_-28px_rgba(17,29,45,0.5)] sm:p-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-16">
+        <Container className={cn("grid gap-10 border-l-4 border-gold bg-paper p-8 shadow-[0_16px_40px_-28px_rgba(17,29,45,0.5)] sm:p-12", lessonsPhoto && "lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-16")}>
           <div className="flex flex-col gap-8">
-            <SectionHeading eyebrow="Learning of Art" title="Learn to draw, paint and sculpt" intro="Art lessons at the studio with a working artist. Register your interest and the studio will contact you with the next class details." />
+            <SectionHeading eyebrow="Learning of Art" title={lessons.title} intro={lessons.paragraphs.join(" ") || undefined} />
             <Link href="/lessons" className={buttonClass("primary", "md", "self-start")}>
               Register for lessons
             </Link>
           </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-card ring-1 ring-line">
-            <Image
-              src="/media/lessons-workshop.jpg"
-              alt="A workshop table laid out with palettes, paints, brushes and watercolour portraits"
-              fill
-              sizes="(min-width: 1280px) 460px, (min-width: 1024px) 38vw, 90vw"
-              className="object-cover"
-            />
-          </div>
+          {lessonsPhoto && (
+            <div className="relative aspect-[4/3] overflow-hidden rounded-card ring-1 ring-line">
+              <Image src={lessonsPhoto.src} alt={lessonsPhoto.alt} fill quality={85} sizes="(min-width: 1280px) 460px, (min-width: 1024px) 38vw, 90vw" className="object-cover" />
+            </div>
+          )}
         </Container>
       </section>
 

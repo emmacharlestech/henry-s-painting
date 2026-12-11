@@ -41,6 +41,7 @@ export async function deleteCategory(_: AdminState, form: FormData): Promise<Adm
 export async function saveService(_: AdminState, form: FormData): Promise<AdminState> {
   const admin = await requireAdmin();
   const id = str(form, "id");
+  if (!id) return createService(admin, form);
   const summary = str(form, "summary");
   const details = str(form, "details").split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 8);
   const ctaLabel = str(form, "cta_label");
@@ -53,4 +54,34 @@ export async function saveService(_: AdminState, form: FormData): Promise<AdminS
   await audit(admin, "update", "service", id);
   updateTag("catalog");
   return { ok: true, message: "Service saved." };
+}
+
+async function createService(admin: Awaited<ReturnType<typeof requireAdmin>>, form: FormData): Promise<AdminState> {
+  const name = str(form, "name");
+  const summary = str(form, "summary");
+  const details = str(form, "details").split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 8);
+  const ctaLabel = str(form, "cta_label") || "Ask about this";
+  const ctaHref = str(form, "cta_href") || "/contact";
+  const slug = slugify(name);
+  if (name.length < 2 || name.length > 60 || !slug) return { ok: false, message: "Enter a service name (2–60 characters)." };
+  if (summary.length < 10 || summary.length > 300) return { ok: false, message: "Write a summary of 10–300 characters." };
+  if (!ctaHref.startsWith("/")) return { ok: false, message: "The button link must be a page on this site, starting with /." };
+  const db = await createClient();
+  const { data: last } = await db.from("services").select("sort_order").order("sort_order", { ascending: false }).limit(1).maybeSingle();
+  const { error } = await db.from("services").insert({ name, slug, summary, details, cta_label: ctaLabel, cta_href: ctaHref, is_published: form.get("is_published") === "on", sort_order: (last?.sort_order ?? 0) + 1 });
+  if (error) return { ok: false, message: error.code === "23505" ? "A service with that name already exists." : error.message };
+  await audit(admin, "create", "service", slug, { name });
+  updateTag("catalog");
+  return { ok: true, message: "Service added." };
+}
+
+export async function deleteService(_: AdminState, form: FormData): Promise<AdminState> {
+  const admin = await requireAdmin();
+  const id = str(form, "id");
+  const db = await createClient();
+  const { data, error } = await db.from("services").delete().eq("id", id).select("name").maybeSingle();
+  if (error) return { ok: false, message: error.message };
+  await audit(admin, "delete", "service", id, { name: data?.name });
+  updateTag("catalog");
+  return { ok: true, message: "Service removed from the site." };
 }

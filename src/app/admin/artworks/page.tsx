@@ -1,9 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { AdminHeader, FilterLinks, Loading, Pill, Table, Td, dateTime } from "@/components/admin/ui";
+import { removeSampleArtworks } from "@/app/actions/admin/artworks";
+import { ConfirmAction } from "@/components/admin/forms";
+import { AdminHeader, FilterLinks, Loading, Panel, Pill, Table, Td, dateTime } from "@/components/admin/ui";
 import { buttonClass } from "@/components/ui/button";
-import { requireAdmin } from "@/lib/admin";
+import { SAMPLE_PREFIX, requireAdmin } from "@/lib/admin";
 import { publicStorageUrl } from "@/lib/env";
 import { formatNaira } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -23,12 +25,33 @@ async function List({ searchParams }: { searchParams: PageProps<"/admin/artworks
   if (status === "published") query = query.eq("is_published", true);
   if (status === "draft") query = query.eq("is_published", false);
   if (status === "sold") query = query.eq("availability", "sold");
+  if (status === "sample") query = query.like("slug", `${SAMPLE_PREFIX}%`);
   if (q) query = query.ilike("title", `%${q.replace(/[%_]/g, "")}%`);
-  const { data } = await query;
+  const [{ data }, samples] = await Promise.all([
+    query,
+    db.from("artworks").select("id", { count: "exact", head: true }).like("slug", `${SAMPLE_PREFIX}%`).then((r) => r.count ?? 0),
+  ]);
 
   return (
     <>
       {sp.deleted && <p role="status" className="text-sm text-success">Artwork deleted.</p>}
+      {samples > 0 && (
+        <Panel title={`${samples} sample ${samples === 1 ? "artwork is" : "artworks are"} on the site`}>
+          <div className="flex flex-col gap-4 text-sm leading-6 text-stone">
+            <p>
+              These pieces, marked <Pill tone="warn">Sample</Pill>, were added so the site looks complete before Henry&rsquo;s own photos arrive. Add the real artworks first,
+              then remove the samples in one go. Photos of the samples are deleted too.
+            </p>
+            <ConfirmAction
+              action={removeSampleArtworks}
+              fields={{}}
+              label={`Remove all ${samples} sample artworks`}
+              question={`Delete all ${samples} sample artworks and their photos? Henry’s own artworks are not touched. This can’t be undone.`}
+              confirmLabel="Remove samples"
+            />
+          </div>
+        </Panel>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <FilterLinks
           base="/admin/artworks"
@@ -38,6 +61,7 @@ async function List({ searchParams }: { searchParams: PageProps<"/admin/artworks
             { value: "published", label: "Published" },
             { value: "draft", label: "Drafts" },
             { value: "sold", label: "Sold" },
+            ...(samples > 0 ? [{ value: "sample", label: "Samples", count: samples }] : []),
           ]}
         />
         <form className="flex gap-2" role="search">
@@ -70,6 +94,11 @@ async function List({ searchParams }: { searchParams: PageProps<"/admin/artworks
                   {cat?.name ?? "No collection"} · {a.kind === "original" ? "Original" : `Print (${a.stock} left)`}
                   {a.is_featured && " · Featured"}
                 </span>
+                {a.slug.startsWith(SAMPLE_PREFIX) && (
+                  <span className="mt-1 inline-block">
+                    <Pill tone="warn">Sample</Pill>
+                  </span>
+                )}
               </Td>
               <Td className="tabular-nums">{formatNaira(Number(a.price_kobo))}</Td>
               <Td>

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { LessonForm } from "@/components/forms/simple-forms";
 import { Container, PageHeader } from "@/components/ui/primitives";
-import { getOpenLessons } from "@/lib/content";
+import { SectionPosts } from "@/components/site/section-posts";
+import { getOpenLessons, getPageContent } from "@/lib/content";
 import { backendEnabled } from "@/lib/env";
 import { formatNaira } from "@/lib/format";
 
@@ -13,20 +14,26 @@ export const metadata: Metadata = {
 };
 
 export default async function LessonsPage() {
-  const programmes = await getOpenLessons();
+  const [programmes, page] = await Promise.all([getOpenLessons(), getPageContent()]);
+  const aside = page.photo("lessons.aside");
+  const pair = [page.photo("lessons.first"), page.photo("lessons.second")].filter((p) => p !== null);
+  const intro = page.text("lessons.intro").paragraphs.join(" ");
+  const posts = page.posts("lessons");
   return (
     <>
       <PageHeader
         eyebrow="Learning of Art"
         title="Art lessons at the studio"
-        intro="Learn to draw, paint and sculpt with a working artist. Register your interest below and the studio will contact you with class dates, times and fees."
+        intro={intro || undefined}
         crumbs={[{ label: "Lessons" }]}
       />
       <Container className="grid gap-12 py-12 sm:py-16 lg:grid-cols-[18rem_1fr] lg:gap-16">
         <aside className="flex flex-col gap-6 text-sm leading-6 text-stone">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-card ring-1 ring-line max-lg:mx-auto max-lg:w-full max-lg:max-w-sm">
-            <Image src="/media/studio-brushes.jpg" alt="Paint brushes in jars beside a palette and tubes of paint" fill sizes="(min-width: 1024px) 288px, 384px" className="object-cover" />
-          </div>
+          {aside && (
+            <div className="relative aspect-[4/3] overflow-hidden rounded-card ring-1 ring-line max-lg:mx-auto max-lg:w-full max-lg:max-w-sm">
+              <Image src={aside.src} alt={aside.alt} fill quality={85} sizes="(min-width: 1024px) 288px, 384px" className="object-cover" />
+            </div>
+          )}
           <div className="flex flex-col gap-2 border-t border-navy pt-5">
             <h2 className="font-serif text-lg text-navy">What you can learn</h2>
             <ul className="flex flex-col gap-1.5">
@@ -45,15 +52,19 @@ export default async function LessonsPage() {
           </div>
         </aside>
         <div className="flex flex-col gap-6">
-          <div className="grid grid-cols-2 gap-4 sm:gap-6">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-card ring-1 ring-line">
-              <Image src="/media/lessons-workshop.jpg" alt="A workshop table laid out with palettes, paints, brushes and watercolour portraits" fill preload sizes="(min-width: 1280px) 390px, (min-width: 1024px) 32vw, 46vw" className="object-cover" />
-            </div>
-            <div className="relative aspect-[4/5] overflow-hidden rounded-card ring-1 ring-line sm:translate-y-8">
-              <Image src="/media/lessons-painted-hands.jpg" alt="A young artist with hands covered in gold and green paint" fill sizes="(min-width: 1280px) 390px, (min-width: 1024px) 32vw, 46vw" className="object-cover" />
-            </div>
-          </div>
-          <div className="h-2 sm:h-8" aria-hidden="true" />
+          {pair.length > 0 && (
+            <>
+              <div className={pair.length === 2 ? "grid grid-cols-2 gap-4 sm:gap-6" : "mx-auto w-full max-w-md"}>
+                {pair.map((p, i) => (
+                  <div key={i} className={`relative aspect-[4/5] overflow-hidden rounded-card ring-1 ring-line ${i === 1 ? "sm:translate-y-8" : ""}`}>
+                    <Image src={p.src} alt={p.alt} fill preload={i === 0} quality={85} sizes={pair.length === 2 ? "(min-width: 1280px) 390px, (min-width: 1024px) 32vw, 46vw" : "448px"} className="object-cover" />
+                  </div>
+                ))}
+              </div>
+              {pair.length === 2 && <div className="h-2 sm:h-8" aria-hidden="true" />}
+            </>
+          )}
+          {posts.length > 0 && <SectionPosts posts={posts} className="lg:grid-cols-2" headingLevel="h2" />}
           {programmes.length > 0 && (
             <section className="flex flex-col gap-4">
               <h2 className="text-3xl text-navy">Current programmes</h2>
